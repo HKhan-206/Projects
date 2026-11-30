@@ -31,7 +31,7 @@
 <script>
 (function () {
   "use strict";
-  var W = 1080, H = 1920, FPS = 30, DUR = 12.5;
+  var W = 1080, H = 1920, FPS = 30, DUR = 13.8;
   var stage = document.getElementById("stage"), world = document.getElementById("world"), q = new URLSearchParams(location.search);
   function fit() { var k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = "translate(-50%,-50%) scale(" + k + ")"; }
   fit(); addEventListener("resize", fit);
@@ -102,16 +102,16 @@
   tl.to(pz, { scale: 1.06, duration: 0.5, ease: "none" }, 2.5);
   tl.to(b3, { scale: 1.6, opacity: 0, duration: 0.12, ease: "power2.in" }, 2.9);
 
-  // ===== B4 · black: framed "interface" insert flicking through the three pizzas (3.0 – 4.2) ======
-  var b4 = el("div", "scene", world, { background: "var(--black)" }); show(b4, 3.0, 4.22);
+  // ===== B4 · black: framed "interface" insert flicking through six pizzas (3.0 – 5.5) ======
+  var b4 = el("div", "scene", world, { background: "var(--black)" }); show(b4, 3.0, 5.52);
   var glow = el("div", "abs", b4, { left: "0", top: "955px", width: "1080px", height: "3px", background: "var(--orange)", boxShadow: "0 0 22px 4px rgba(253,126,20,0.9)", transformOrigin: "0 50%" });
   var panel = el("div", "abs", b4, { left: "120px", top: "560px", width: "840px", height: "780px", background: "#1b1b1b", borderRadius: "34px", border: "2px solid #333", boxShadow: "0 40px 90px rgba(0,0,0,0.6)", overflow: "hidden" });
   var bar = el("div", "abs", panel, { left: 0, top: 0, width: "100%", height: "70px", background: "#262626" });
   [0, 1, 2].forEach(function (i) { el("div", "abs", bar, { left: (28 + i * 34) + "px", top: "24px", width: "20px", height: "20px", borderRadius: "50%", background: i === 0 ? "var(--orange2)" : "#444" }); });
-  var pnames = ["ASIAN STYLE", "CHICKEN TIKKA SPECIAL", "HOT AND SPICY"];
-  var pics = ["asian-style-pizza", "chicken-tikka-special-pizza", "hot-and-spicy-pizza"].map(function (id, i) {
+  var pnames = ["DONNER DELIGHT", "CHICKEN AND PINEAPPLE", "VEGETARIAN HOT", "HOT AND SPICY", "POLLO", "SEAFOOD"];
+  var pics = ["donner-delight", "chicken-and-pineapple", "vegetarian-hot", "hot-and-spicy", "pollo", "seafood"].map(function (id, i) {
     var w = el("div", "abs", panel, { left: "30px", top: "100px", width: "780px", height: "520px", borderRadius: "18px", overflow: "hidden", opacity: 0 });
-    var im = el("img", null, w, { width: "780px", height: "520px", objectFit: "cover", display: "block" }); im.src = "assets/photos/" + id + ".jpg";
+    var im = el("img", null, w, { width: "780px", height: "520px", objectFit: "cover", display: "block" }); im.src = "assets/pizzas/photos/" + id + ".jpg";
     var lb = el("div", "small abs", panel, { left: "30px", top: "660px", width: "780px", fontSize: "34px", color: "var(--cream)", opacity: 0 }, pnames[i]);
     return { w: w, lb: lb };
   });
@@ -119,29 +119,29 @@
   tl.fromTo(glow, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, 3.0);
   tl.fromTo(panel, { scale: 0.7, opacity: 0, rotation: -4 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.3, ease: "back.out(1.6)" }, 3.08);
   pics.forEach(function (p, i) {
-    var t = 3.25 + i * 0.3;
+    var t = 3.25 + i * 0.4;
     tl.set([p.w, p.lb], { opacity: 1 }, t); if (i) tl.set([pics[i - 1].w, pics[i - 1].lb], { opacity: 0 }, t);
     tl.fromTo(p.w, { scale: 1.15, filter: "blur(10px)" }, { scale: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out" }, t);
     tl.fromTo(cursor, { x: 20, y: 10 }, { x: 0, y: 0, duration: 0.12, ease: "power2.out" }, t - 0.05);
   });
-  tl.to(panel, { scale: 1.05, duration: 0.4, ease: "none" }, 3.7);
-  tl.to(b4, { y: -1920, filter: "blur(20px)", duration: 0.12, ease: "power3.in" }, 4.1);
+  tl.to(panel, { scale: 1.05, duration: 1.9, ease: "none" }, 3.5);
+  tl.to(b4, { y: -1920, filter: "blur(20px)", duration: 0.12, ease: "power3.in" }, 5.4);
 
   // ===== B5 · black: THE ONLY / QUESTION / IS, (4.2 – 5.6) =======================================
-  var b5 = el("div", "scene", world, { background: "var(--black)" }); show(b5, 4.2, 5.62);
-  ghosts(b5, "QUESTION", 200, [180, 380, 1290, 1490], "rgba(243,237,228,0.9)", 140, 4.2, 5.62);
+  var b5 = el("div", "scene", world, { background: "var(--black)" }); show(b5, 5.5, 6.92);
+  ghosts(b5, "QUESTION", 200, [180, 380, 1290, 1490], "rgba(243,237,228,0.9)", 140, 5.5, 6.92);
   var tho = el("div", "big abs c", b5, { top: "560px", fontSize: "170px", color: "var(--cream)" }, "THE ONLY");
   var qst = el("div", "big abs c", b5, { top: "760px", fontSize: "200px", color: "var(--cream)" }, "QUESTION");
   var isx = el("div", "big abs c", b5, { top: "990px", fontSize: "200px", color: "var(--cream)" }, 'IS<span style="color:var(--orange2)">,</span>');
-  tl.fromTo(b5, { y: 1920 }, { y: 0, duration: 0.12, ease: "power3.out" }, 4.2);
-  sweep(tho, 4.3, -900, 0.3);
-  tl.fromTo(qst, { scaleX: 3, scaleY: 0.5, filter: "blur(16px)", opacity: 0 }, { scaleX: 1, scaleY: 1, filter: "blur(0px)", opacity: 1, duration: 0.35, ease: "expo.out" }, 4.5);
-  punch(isx, 4.8, 2.6, 0.22); shake(4.92, 12);
-  tl.to([tho, qst, isx], { y: "-=40", duration: 0.6, ease: "none" }, 4.95);
-  scan(5.5, 0.12);
+  tl.fromTo(b5, { y: 1920 }, { y: 0, duration: 0.12, ease: "power3.out" }, 5.5);
+  sweep(tho, 5.6, -900, 0.3);
+  tl.fromTo(qst, { scaleX: 3, scaleY: 0.5, filter: "blur(16px)", opacity: 0 }, { scaleX: 1, scaleY: 1, filter: "blur(0px)", opacity: 1, duration: 0.35, ease: "expo.out" }, 5.8);
+  punch(isx, 6.1, 2.6, 0.22); shake(6.22, 12);
+  tl.to([tho, qst, isx], { y: "-=40", duration: 0.6, ease: "none" }, 6.25);
+  scan(6.8, 0.12);
 
   // ===== B6 · cream: WHICH ONE ARE YOU HAVING? over a scrolling ribbon of every pizza (5.6 – 12.5) ====
-  var b6 = el("div", "scene", world, { background: "var(--cream)" }); show(b6, 5.6, DUR);
+  var b6 = el("div", "scene", world, { background: "var(--cream)" }); show(b6, 6.9, DUR);
   var w1 = el("div", "big abs c", b6, { top: "120px", fontSize: "150px", color: "var(--black)" }, "WHICH ONE");
   var w2 = el("div", "big abs c", b6, { top: "265px", fontSize: "150px", color: "var(--black)" }, "ARE YOU");
   var w3 = el("div", "big abs c", b6, { top: "410px", fontSize: "190px", color: "var(--orange2)" }, 'HAVING<span style="color:var(--black)">?</span>');
@@ -149,7 +149,7 @@
   // three ribbons, alternating direction; every pizza appears, with its name underneath
   var LIST = (window.PIZZAS || []).slice(), ROWS = 3, D = 330, GAP = 60, STEP = D + GAP;
   var rows = [[], [], []]; LIST.forEach(function (p, i) { rows[i % ROWS].push(p); });
-  var RUN = DUR - 5.75;
+  var RUN = DUR - 7.05;
   rows.forEach(function (row, r) {
     var top = 700 + r * 400;
     var band = el("div", "abs", b6, { left: 0, top: top + "px", width: "1080px", height: "400px", overflow: "hidden" });
@@ -162,15 +162,15 @@
     });
     var span = row.length * STEP, dir = r % 2 ? 1 : -1;
     var x0 = dir < 0 ? -(r * 140) : -span + 60 - r * 140, x1 = x0 + dir * Math.min(span - 200, RUN * 300);
-    tl.fromTo(strip, { x: x0 + dir * -1100 }, { x: x0, duration: 0.45, ease: "expo.out" }, 5.9 + r * 0.08);
-    tl.fromTo(strip, { x: x0 }, { x: x1, duration: RUN - 0.4, ease: "none", immediateRender: false }, 6.35 + r * 0.08);
+    tl.fromTo(strip, { x: x0 + dir * -1100 }, { x: x0, duration: 0.45, ease: "expo.out" }, 7.2 + r * 0.08);
+    tl.fromTo(strip, { x: x0 }, { x: x1, duration: RUN - 0.4, ease: "none", immediateRender: false }, 7.65 + r * 0.08);
   });
-  tl.fromTo(b6, { x: 1080 }, { x: 0, duration: 0.12, ease: "power3.out" }, 5.6);
-  sweep(w1, 5.68, -900, 0.3);
-  sweep(w2, 5.85, 900, 0.3);
-  tl.fromTo(w3, { scaleX: 2.4, scaleY: 0.6, filter: "blur(14px)", opacity: 0 }, { scaleX: 1, scaleY: 1, filter: "blur(0px)", opacity: 1, duration: 0.35, ease: "expo.out" }, 6.05);
-  shake(6.2, 12);
-  tl.fromTo(rule6, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, 6.25);
+  tl.fromTo(b6, { x: 1080 }, { x: 0, duration: 0.12, ease: "power3.out" }, 6.9);
+  sweep(w1, 6.98, -900, 0.3);
+  sweep(w2, 7.15, 900, 0.3);
+  tl.fromTo(w3, { scaleX: 2.4, scaleY: 0.6, filter: "blur(14px)", opacity: 0 }, { scaleX: 1, scaleY: 1, filter: "blur(0px)", opacity: 1, duration: 0.35, ease: "expo.out" }, 7.35);
+  shake(7.5, 12);
+  tl.fromTo(rule6, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, 7.55);
   tl.set({}, {}, DUR);
 
   function sync(t) { var f = Math.floor(t * FPS); document.getElementById("grain").style.transform = "translate(" + ((f * 73) % 200 - 100) + "px," + ((f * 131) % 200 - 100) + "px)"; }
