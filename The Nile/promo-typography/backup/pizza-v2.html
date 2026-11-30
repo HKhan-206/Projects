@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nile – pizza slogan (kinetic typography)</title>
+<style>
+  @font-face { font-family: "Archivo Black"; src: url(assets/fonts/archivo-black-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Montserrat"; font-weight: 800; src: url(../fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+  :root { --black: #0d0d0d; --cream: #f3ede4; --orange: #fd7e14; --orange2: #ff5a1f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: var(--black); transform-origin: center; }
+  #world { position: absolute; inset: 0; }
+  .scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .abs { position: absolute; }
+  .big { font-family: "Archivo Black", sans-serif; text-transform: uppercase; line-height: 0.88; white-space: nowrap; letter-spacing: -0.02em; }
+  .small { font-family: "Montserrat", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.32em; white-space: nowrap; }
+  .c { left: 0; width: 1080px; text-align: center; }
+  .ch { display: inline-block; }
+  #grain { position: absolute; inset: -200px; background: url(assets/grain.png); opacity: 0.07; mix-blend-mode: overlay; pointer-events: none; }
+  #scan { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.10) 0 2px, transparent 2px 7px); }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="world"></div><div id="scan"></div><div id="grain"></div><div id="flash"></div></div>
+<script src="../promo-v2/vendor/gsap.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var W = 1080, H = 1920, FPS = 30, DUR = 9.5;
+  var stage = document.getElementById("stage"), world = document.getElementById("world"), q = new URLSearchParams(location.search);
+  function fit() { var k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = "translate(-50%,-50%) scale(" + k + ")"; }
+  fit(); addEventListener("resize", fit);
+  function el(tag, cls, parent, css, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (css) Object.assign(e.style, css); if (html != null) e.innerHTML = html; (parent || world).appendChild(e); return e; }
+  function letters(node, text) { text.split("").forEach(function (c) { el("span", "ch", node, null, c === " " ? "&nbsp;" : c); }); return node.querySelectorAll(".ch"); }
+  var tl = gsap.timeline({ paused: true });
+  function show(sc, a, b) { tl.set(sc, { visibility: "visible" }, a); tl.set(sc, { visibility: "hidden" }, b); }
+  function flash(t, o) { tl.set("#flash", { opacity: o || 1 }, t); tl.set("#flash", { opacity: 0 }, t + 1 / FPS); }
+  function scan(t, d) { tl.set("#scan", { opacity: 1 }, t); tl.set("#scan", { opacity: 0 }, t + (d || 0.1)); }
+  function shake(t, a) { tl.fromTo(world, { x: a, y: -a * 0.5 }, { x: 0, y: 0, duration: 0.18, ease: "rough({strength: 2, points: 6, randomize: false})" }, t); }
+  // fast lateral sweep with motion blur and a little skew (the reference's signature move)
+  function sweep(target, t, from, dur) { tl.fromTo(target, { x: from, skewX: from > 0 ? -18 : 18, filter: "blur(18px)", opacity: 0 }, { x: 0, skewX: 0, filter: "blur(0px)", opacity: 1, duration: dur || 0.28, ease: "expo.out" }, t); }
+  // punchy scale-in with blur
+  function punch(target, t, from, dur) { tl.fromTo(target, { scale: from || 3, filter: "blur(16px)", opacity: 0 }, { scale: 1, filter: "blur(0px)", opacity: 1, duration: dur || 0.22, ease: "power4.out" }, t); }
+  // fit a big word inside a width
+  function fitText(node, maxW) { var ctx = document.createElement("canvas").getContext("2d"), fs = parseFloat(node.style.fontSize);
+    function w() { ctx.font = fs + "px 'Archivo Black'"; return ctx.measureText(node.textContent).width * 0.98; }
+    while (w() > maxW && fs > 40) fs -= 4; node.style.fontSize = fs + "px"; }
+
+  function ghosts(sc, text, size, tops, colour, drift, t0, t1) {
+    tops.forEach(function (top, i) {
+      var g = el("div", "big abs c", sc, { top: top + "px", fontSize: size + "px", color: "transparent", WebkitTextStroke: "3px " + colour, opacity: 0.22 }, text);
+      tl.fromTo(g, { x: (i % 2 ? -1 : 1) * drift }, { x: (i % 2 ? 1 : -1) * drift, duration: t1 - t0, ease: "none" }, t0);
+      tl.fromTo(g, { opacity: 0 }, { opacity: 0.22, duration: 0.2 }, t0 + 0.1 + i * 0.04);
+    });
+  }
+  // ===== B1 · black: THERE'S / ALWAYS (0 – 1.0) =================================================
+  var b1 = el("div", "scene", world, { background: "var(--black)" }); show(b1, 0, 1.0);
+  ghosts(b1, "ALWAYS", 230, [150, 400, 1190, 1440], "rgba(243,237,228,0.9)", 120, 0, 1.0);
+  var thr = el("div", "small abs c", b1, { top: "700px", fontSize: "52px", color: "var(--cream)" }, "THERE'S");
+  var alw = el("div", "big abs c", b1, { top: "790px", fontSize: "230px", color: "var(--cream)" }, "ALWAYS");
+  var line1 = el("div", "abs", b1, { left: "90px", top: "1060px", width: "900px", height: "4px", background: "var(--orange)", boxShadow: "0 0 18px 2px rgba(253,126,20,0.8)", transformOrigin: "0 50%" });
+  sweep(thr, 0.05, -700, 0.3);
+  tl.fromTo(alw, { scaleX: 2.6, scaleY: 0.6, filter: "blur(14px)", opacity: 0 }, { scaleX: 1, scaleY: 1, filter: "blur(0px)", opacity: 1, duration: 0.35, ease: "expo.out" }, 0.22);
+  tl.fromTo(line1, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, 0.4);
+  tl.to(alw, { scale: 1.08, duration: 0.45, ease: "none" }, 0.55);
+  tl.to(b1, { x: -1080, filter: "blur(20px)", duration: 0.12, ease: "power3.in" }, 0.9);
+
+  // ===== B2 · orange: TIME (1.0 – 1.9) ==========================================================
+  var b2 = el("div", "scene", world, { background: "var(--orange)" }); show(b2, 0.98, 1.92);
+  var echo = el("div", "big abs c", b2, { top: "720px", fontSize: "520px", color: "transparent", WebkitTextStroke: "4px rgba(13,13,13,0.35)" }, "TIME");
+  var tUp = el("div", "big abs c", b2, { top: "330px", fontSize: "520px", color: "transparent", WebkitTextStroke: "5px #0d0d0d" }, "TIME");
+  var time = el("div", "big abs c", b2, { top: "720px", fontSize: "520px", color: "var(--black)" }, "TIME");
+  var tDn = el("div", "big abs c", b2, { top: "1110px", fontSize: "520px", color: "transparent", WebkitTextStroke: "5px #0d0d0d" }, "TIME");
+  var forw = el("div", "small abs c", b2, { top: "1560px", fontSize: "80px", color: "var(--cream)" }, "FOR");
+  tl.fromTo(b2, { x: 1080 }, { x: 0, duration: 0.12, ease: "power3.out" }, 0.98);
+  punch(time, 1.06, 3.2, 0.24); shake(1.2, 16);
+  sweep(tUp, 1.18, -1000, 0.28); sweep(tDn, 1.24, 1000, 0.28);
+  tl.fromTo(echo, { scale: 1, opacity: 0.8 }, { scale: 1.6, opacity: 0, duration: 0.6, ease: "power2.out" }, 1.2);
+  sweep(forw, 1.35, 600, 0.3);
+  scan(1.82, 0.1);
+
+  // ===== B3 · cream: PIZZA + isolated full stop (1.9 – 3.0) =====================================
+  var b3 = el("div", "scene", world, { background: "var(--cream)" }); show(b3, 1.9, 3.02);
+  var pz = el("div", "big abs c", b3, { top: "470px", fontSize: "480px", color: "var(--black)" });
+  var pz2 = el("div", "big abs c", b3, { top: "900px", fontSize: "480px", color: "var(--black)" });
+  var pzc = [].concat(Array.prototype.slice.call(letters(pz, "PIZ")), Array.prototype.slice.call(letters(pz2, "ZA")));
+  var dot = el("div", null, pz2, { display: "inline-block", width: "120px", height: "120px", borderRadius: "50%", background: "var(--orange2)", marginLeft: "26px", verticalAlign: "0" });
+  tl.fromTo(pzc, { y: function (i) { return i % 2 ? -900 : 900; }, filter: "blur(16px)" }, { y: 0, filter: "blur(0px)", duration: 0.3, ease: "expo.out", stagger: 0.04 }, 1.92);
+  tl.fromTo(dot, { y: -1100 }, { y: 0, duration: 0.32, ease: "bounce.out" }, 2.25);
+  shake(2.5, 10);
+  tl.to([pz, pz2], { scale: 1.06, duration: 0.5, ease: "none" }, 2.5);
+  tl.to(b3, { scale: 1.6, opacity: 0, duration: 0.12, ease: "power2.in" }, 2.9);
+
+  // ===== B4 · black: framed "interface" insert flicking through the three pizzas (3.0 – 4.2) ======
+  var b4 = el("div", "scene", world, { background: "var(--black)" }); show(b4, 3.0, 4.22);
+  var glow = el("div", "abs", b4, { left: "0", top: "955px", width: "1080px", height: "3px", background: "var(--orange)", boxShadow: "0 0 22px 4px rgba(253,126,20,0.9)", transformOrigin: "0 50%" });
+  var panel = el("div", "abs", b4, { left: "120px", top: "560px", width: "840px", height: "780px", background: "#1b1b1b", borderRadius: "34px", border: "2px solid #333", boxShadow: "0 40px 90px rgba(0,0,0,0.6)", overflow: "hidden" });
+  var bar = el("div", "abs", panel, { left: 0, top: 0, width: "100%", height: "70px", background: "#262626" });
+  [0, 1, 2].forEach(function (i) { el("div", "abs", bar, { left: (28 + i * 34) + "px", top: "24px", width: "20px", height: "20px", borderRadius: "50%", background: i === 0 ? "var(--orange2)" : "#444" }); });
+  var pnames = ["ASIAN STYLE", "CHICKEN TIKKA SPECIAL", "HOT AND SPICY"];
+  var pics = ["asian-style-pizza", "chicken-tikka-special-pizza", "hot-and-spicy-pizza"].map(function (id, i) {
+    var w = el("div", "abs", panel, { left: "30px", top: "100px", width: "780px", height: "520px", borderRadius: "18px", overflow: "hidden", opacity: 0 });
+    var im = el("img", null, w, { width: "780px", height: "520px", objectFit: "cover", display: "block" }); im.src = "assets/photos/" + id + ".jpg";
+    var lb = el("div", "small abs", panel, { left: "30px", top: "660px", width: "780px", fontSize: "34px", color: "var(--cream)", opacity: 0 }, pnames[i]);
+    return { w: w, lb: lb };
+  });
+  var cursor = el("div", "abs", panel, { left: "640px", top: "700px", width: 0, height: 0, borderLeft: "26px solid transparent", borderRight: "26px solid transparent", borderBottom: "50px solid #fff", transform: "rotate(-30deg)" });
+  tl.fromTo(glow, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, 3.0);
+  tl.fromTo(panel, { scale: 0.7, opacity: 0, rotation: -4 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.3, ease: "back.out(1.6)" }, 3.08);
+  pics.forEach(function (p, i) {
+    var t = 3.25 + i * 0.3;
+    tl.set([p.w, p.lb], { opacity: 1 }, t); if (i) tl.set([pics[i - 1].w, pics[i - 1].lb], { opacity: 0 }, t);
+    tl.fromTo(p.w, { scale: 1.15, filter: "blur(10px)" }, { scale: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out" }, t);
+    tl.fromTo(cursor, { x: 20, y: 10 }, { x: 0, y: 0, duration: 0.12, ease: "power2.out" }, t - 0.05);
+  });
+  tl.to(panel, { scale: 1.05, duration: 0.4, ease: "none" }, 3.7);
+  tl.to(b4, { y: -1920, filter: "blur(20px)", duration: 0.12, ease: "power3.in" }, 4.1);
+
+  // ===== B5 · black: THE ONLY / QUESTION / IS, (4.2 – 5.6) =======================================
+  var b5 = el("div", "scene", world, { background: "var(--black)" }); show(b5, 4.2, 5.62);
+  ghosts(b5, "QUESTION", 200, [180, 380, 1290, 1490], "rgba(243,237,228,0.9)", 140, 4.2, 5.62);
+  var tho = el("div", "big abs c", b5, { top: "560px", fontSize: "170px", color: "var(--cream)" }, "THE ONLY");
+  var qst = el("div", "big abs c", b5, { top: "760px", fontSize: "200px", color: "var(--cream)" }, "QUESTION");
+  var isx = el("div", "big abs c", b5, { top: "990px", fontSize: "200px", color: "var(--cream)" }, 'IS<span style="color:var(--orange2)">,</span>');
+  tl.fromTo(b5, { y: 1920 }, { y: 0, duration: 0.12, ease: "power3.out" }, 4.2);
+  sweep(tho, 4.3, -900, 0.3);
+  tl.fromTo(qst, { scaleX: 3, scaleY: 0.5, filter: "blur(16px)", opacity: 0 }, { scaleX: 1, scaleY: 1, filter: "blur(0px)", opacity: 1, duration: 0.35, ease: "expo.out" }, 4.5);
+  punch(isx, 4.8, 2.6, 0.22); shake(4.92, 12);
+  tl.to([tho, qst, isx], { y: "-=40", duration: 0.6, ease: "none" }, 4.95);
+  scan(5.5, 0.12);
+
+  // ===== B6 · cream: the words live inside one giant question mark (5.6 – 9.5) ===================
+  var b6 = el("div", "scene", world, { background: "var(--cream)" }); show(b6, 5.6, DUR);
+  // the "?" is one thick stroke: hook -> curve -> stem, plus the dot. Text rides on/in it.
+  var HOOK = "M190,700 C190,380 400,230 560,230 C770,230 900,380 900,560 C900,740 760,800 660,870 C585,925 560,990 560,1080";
+  var STEM = "M560,1010 L560,1580";
+  var svgNS = '<svg width="1080" height="1920" viewBox="0 0 1080 1920">' +
+    '<defs><path id="qHook" d="' + HOOK + '"/><path id="qStem" d="' + STEM + '"/></defs>' +
+    '<g id="qmark">' +
+      '<path id="qStroke" d="' + HOOK + ' L560,1580" fill="none" stroke="#ff5a1f" stroke-width="230" stroke-linecap="butt" stroke-linejoin="round"/>' +
+      '<text font-family="Archivo Black" font-size="118" fill="#f3ede4" dominant-baseline="central" letter-spacing="4"><textPath id="tpHook" href="#qHook" startOffset="3%">WHICH ONE</textPath></text>' +
+      '<text font-family="Archivo Black" font-size="116" fill="#f3ede4" dominant-baseline="central" letter-spacing="4"><textPath id="tpStem" href="#qStem" startOffset="0%">HAVING</textPath></text>' +
+      '<circle id="qDot" cx="560" cy="1780" r="115" fill="#ff5a1f"/>' +
+    '</g></svg>';
+  var qs = el("div", "abs", b6, { left: 0, top: 0, width: "1080px", height: "1920px", transformOrigin: "540px 960px" }, svgNS);
+  var areYou = el("div", "big abs", b6, { left: "300px", top: "470px", width: "480px", textAlign: "center", fontSize: "112px", color: "var(--black)", lineHeight: "0.95" }, "ARE<br>YOU");
+  var stroke = qs.querySelector("#qStroke"), tpHook = qs.querySelector("#tpHook"), tpStem = qs.querySelector("#tpStem"), qdot = qs.querySelector("#qDot");
+  var L = stroke.getTotalLength();
+  var parts = []; for (var i = 0; i < 14; i++) parts.push(el("div", "abs", b6, { left: (60 + (i * 137) % 960) + "px", top: (160 + (i * 251) % 1650) + "px", width: "10px", height: "10px", borderRadius: "50%", background: i % 3 ? "var(--orange2)" : "var(--black)", opacity: 0.55 }));
+  tl.fromTo(b6, { x: 1080 }, { x: 0, duration: 0.12, ease: "power3.out" }, 5.6);
+  // the ? draws itself in one fast stroke
+  tl.fromTo(stroke, { attr: { "stroke-dasharray": L + " " + L, "stroke-dashoffset": L } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.55, ease: "power3.inOut" }, 5.68);
+  // WHICH ONE runs round the curve, HAVING drops down the stem
+  tl.fromTo(tpHook, { attr: { startOffset: "-60%" } }, { attr: { startOffset: "3%" }, duration: 0.5, ease: "expo.out" }, 5.95);
+  tl.fromTo(areYou, { scale: 2.6, filter: "blur(16px)", opacity: 0 }, { scale: 1, filter: "blur(0px)", opacity: 1, duration: 0.24, ease: "power4.out" }, 6.3);
+  shake(6.42, 12);
+  tl.fromTo(tpStem, { attr: { startOffset: "-100%" } }, { attr: { startOffset: "0%" }, duration: 0.4, ease: "expo.out" }, 6.55);
+  // the dot drops in and bounces
+  tl.fromTo(qdot, { attr: { cy: 2150 } }, { attr: { cy: 1780 }, duration: 0.45, ease: "back.out(2.2)" }, 6.9);
+  shake(7.05, 18); flash(7.02, 0.35);
+  tl.fromTo(parts, { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(3)", stagger: 0.02 }, 7.1);
+  tl.to(parts, { y: "-=60", duration: 2.2, ease: "none" }, 7.2);
+  // slow living drift while it holds
+  tl.fromTo(qs, { rotation: -2, scale: 1 }, { rotation: 2, scale: 1.04, duration: 3.6, ease: "sine.inOut" }, 5.9);
+  tl.fromTo(areYou, { rotation: -2 }, { rotation: 2, duration: 3.2, ease: "sine.inOut" }, 6.3);
+  tl.set({}, {}, DUR);
+
+  function sync(t) { var f = Math.floor(t * FPS); document.getElementById("grain").style.transform = "translate(" + ((f * 73) % 200 - 100) + "px," + ((f * 131) % 200 - 100) + "px)"; }
+  tl.eventCallback("onUpdate", function () { sync(tl.time()); });
+  function seek(t) { tl.time(t, false); sync(t); return Promise.resolve(); }
+  window.NILE_TYPO = { tl: tl, seek: seek, fps: FPS, duration: DUR };
+  Promise.all([document.fonts.load("100px 'Archivo Black'"), document.fonts.load("800 40px Montserrat")]
+    .concat(Array.prototype.slice.call(document.images).map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); })))
+    .then(function () {
+      document.querySelectorAll(".big.c").forEach(function (n) { fitText(n, 980); });
+      if (q.has("t")) seek(parseFloat(q.get("t"))); else if (!q.has("capture")) tl.play(0); else seek(0);
+      document.body.setAttribute("data-ready", "1");
+    });
+})();
+</script>
+</body>
+</html>

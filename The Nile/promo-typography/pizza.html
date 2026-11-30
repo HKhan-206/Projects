@@ -85,14 +85,20 @@
 
   // ===== B3 · cream: PIZZA + isolated full stop (1.9 – 3.0) =====================================
   var b3 = el("div", "scene", world, { background: "var(--cream)" }); show(b3, 1.9, 3.02);
-  var pz = el("div", "big abs c", b3, { top: "470px", fontSize: "480px", color: "var(--black)" });
-  var pz2 = el("div", "big abs c", b3, { top: "900px", fontSize: "480px", color: "var(--black)" });
-  var pzc = [].concat(Array.prototype.slice.call(letters(pz, "PIZ")), Array.prototype.slice.call(letters(pz2, "ZA")));
-  var dot = el("div", null, pz2, { display: "inline-block", width: "120px", height: "120px", borderRadius: "50%", background: "var(--orange2)", marginLeft: "26px", verticalAlign: "0" });
+  // one line: PIZZA. with outlined PIZZA echoes stacked above and below (like the TIME scene)
+  var pzUp = el("div", "big abs c", b3, { top: "560px", fontSize: "250px", color: "transparent", WebkitTextStroke: "4px #0d0d0d" }, "PIZZA");
+  var pzUp2 = el("div", "big abs c", b3, { top: "330px", fontSize: "250px", color: "transparent", WebkitTextStroke: "4px rgba(13,13,13,0.45)" }, "PIZZA");
+  var pz = el("div", "big abs c", b3, { top: "830px", fontSize: "250px", color: "var(--black)" });
+  var pzDn = el("div", "big abs c", b3, { top: "1100px", fontSize: "250px", color: "transparent", WebkitTextStroke: "4px #0d0d0d" }, "PIZZA");
+  var pzDn2 = el("div", "big abs c", b3, { top: "1330px", fontSize: "250px", color: "transparent", WebkitTextStroke: "4px rgba(13,13,13,0.45)" }, "PIZZA");
+  var pzc = letters(pz, "PIZZA");
+  var dot = el("div", null, pz, { display: "inline-block", width: "66px", height: "66px", borderRadius: "50%", background: "var(--orange2)", marginLeft: "14px", verticalAlign: "0" });
   tl.fromTo(pzc, { y: function (i) { return i % 2 ? -900 : 900; }, filter: "blur(16px)" }, { y: 0, filter: "blur(0px)", duration: 0.3, ease: "expo.out", stagger: 0.04 }, 1.92);
   tl.fromTo(dot, { y: -1100 }, { y: 0, duration: 0.32, ease: "bounce.out" }, 2.25);
   shake(2.5, 10);
-  tl.to([pz, pz2], { scale: 1.06, duration: 0.5, ease: "none" }, 2.5);
+  sweep(pzUp, 2.12, -1000, 0.28); sweep(pzDn, 2.16, 1000, 0.28);
+  sweep(pzUp2, 2.22, 1000, 0.3); sweep(pzDn2, 2.26, -1000, 0.3);
+  tl.to(pz, { scale: 1.06, duration: 0.5, ease: "none" }, 2.5);
   tl.to(b3, { scale: 1.6, opacity: 0, duration: 0.12, ease: "power2.in" }, 2.9);
 
   // ===== B4 · black: framed "interface" insert flicking through the three pizzas (3.0 – 4.2) ======
