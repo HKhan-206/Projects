@@ -55,20 +55,9 @@
   // ===== S1 · magazine cover (0 – 1.8) ===========================================================
   var s1 = el("div", "scene", world, { background: COL["donner-wrap"], transformOrigin: "0% 50%" }); show(s1, 0, 1.95);
   var p1 = wide(s1, "donner-wrap", 900);
-  var mast = el("div", "serif abs", s1, { left: "0", width: "1080px", top: "120px", textAlign: "center", fontSize: "196px", color: "#fff", letterSpacing: "-3px" });
-  var mch = letters(mast, "THE NILE");
-  var rule = el("div", "abs", s1, { left: "60px", top: "360px", width: "960px", height: "5px", background: "#111", transformOrigin: "0 50%" });
-  var issue = el("div", "sans abs", s1, { left: "60px", top: "382px", fontSize: "30px", letterSpacing: "8px", color: "#111" }, "ISSUE Nº 01");
-  var lines = ["DONNER WRAP", "MIX GRILL STARTER", "KEBAB ROLL", "NILE SPECIAL", "HOT AND SPICY PIZZA"].map(function (t, i) {
-    var r = el("div", "sans abs", s1, { left: "60px", top: (470 + i * 66) + "px", fontSize: "44px", color: "#111" }, '<span style="display:inline-block;width:22px;height:22px;background:#c8201e;margin-right:18px;vertical-align:2px"></span>' + t);
-    return r;
-  });
+  // (masthead, issue line and item names removed – v2)
   var cov = el("div", "serif abs", s1, { left: "60px", top: "1690px", fontSize: "110px", fontStyle: "italic", color: "#111" }, "Cravings sorted.");
   tl.fromTo(p1, { y: 300, scale: 1.12 }, { y: 0, scale: 1, duration: 0.6, ease: "power3.out" }, 0);
-  tl.fromTo(mch, { y: -260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32, ease: "power4.out", stagger: 0.04 }, 0.05);
-  tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power3.out" }, 0.35);
-  tl.fromTo(issue, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.25 }, 0.45);
-  tl.fromTo(lines, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.22, ease: "power3.out", stagger: 0.06 }, 0.55);
   tl.fromTo(cov, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power2.inOut" }, 0.95);
   tl.to(p1, { scale: 1.05, duration: 1.0, ease: "none" }, 0.7);
   // page turn into the next scene
@@ -149,28 +138,10 @@
   tl.to(barB, { height: "960px", duration: 0.2, ease: "power3.in" }, T5 + D5 - 0.2);
   tl.to([bb1, bb2], { opacity: 0, duration: 0.1 }, T5 + D5 - 0.2);
 
-  // ===== S6 · Hot and Spicy Pizza in a spotlight iris (11.3 – 12.9) ===================================
-  var T6 = 11.3, s6 = el("div", "scene", world, { background: "#0d0d0d" }); show(s6, T6, 12.95);
-  var glow = el("div", "abs", s6, { left: "-300px", top: "240px", width: "1680px", height: "1440px", background: "radial-gradient(circle, rgba(220,40,20,0.55) 0, rgba(220,40,20,0) 60%)" });
-  var disc = el("img", "abs", s6, { left: "140px", top: "560px", width: "800px", height: "800px" }); disc.src = "assets/wide/pizza-disc.png";
-  function heat(top, text, size) { return el("div", "serif abs", s6, { left: "0", width: "1080px", textAlign: "center", top: top + "px", fontSize: size + "px",
-    background: "linear-gradient(180deg, #ffd23a 0%, #ff7a1a 45%, #d81e1e 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }, text); }
-  var hw1 = heat(140, "BRING", 230), hw2 = heat(1390, "THE HEAT", 210);
-  var hp = el("div", "sans abs", s6, { left: "0", width: "1080px", textAlign: "center", top: "1640px", fontSize: "40px", letterSpacing: "10px", color: "#fff" }, "Nº 05 · HOT AND SPICY PIZZA");
-  tl.fromTo(disc, { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(52% at 50% 50%)", duration: 0.45, ease: "power3.out" }, T6 + 0.05);
-  tl.set(disc, { clipPath: "none" }, T6 + 0.52);
-  tl.fromTo(glow, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power2.out" }, T6);
-  tl.to(glow, { opacity: 0.7, duration: 0.18, yoyo: true, repeat: 5, ease: "sine.inOut" }, T6 + 0.6);
-  tl.to(disc, { scale: 1.06, duration: 1.4, ease: "none" }, T6 + 0.2);
-  tl.fromTo(hw1, { scale: 2.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: "power4.out" }, T6 + 0.35);
-  tl.fromTo(hw2, { scale: 2.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: "power4.out" }, T6 + 0.55);
-  tl.fromTo(hp, { opacity: 0 }, { opacity: 1, duration: 0.3 }, T6 + 0.8);
-  // iris closes
-  tl.to(s6, { clipPath: "circle(0% at 50% 50%)", duration: 0.2, ease: "power3.in" }, 12.72);
-  tl.set(s6, { clipPath: "none" }, 12.95);
+  // (S6 pizza spotlight removed – v2)
 
-  // ===== S7 · film strip of all five, with a rubber stamp (12.9 – 14.7) =============================
-  var T7 = 12.9, s7 = el("div", "scene", world, { background: "#111" }); show(s7, T7, 14.75);
+  // ===== S7 · film strip of all five, with a rubber stamp (11.3 – 13.1) =============================
+  var T7 = 11.3, s7 = el("div", "scene", world, { background: "#111" }); show(s7, T7, T7 + 1.85);
   var strip = el("div", "abs", s7, { left: "90px", top: "0", width: "900px" });
   var ids = ["donner-wrap", "mix-grill-starter", "kebab-roll", "nile-special", "hot-and-spicy-pizza", "donner-wrap", "mix-grill-starter"];
   var FR = 640;
@@ -186,10 +157,10 @@
   tl.fromTo(strip, { y: 0 }, { y: -(FR * 5 - 640), duration: 1.5, ease: "power3.out" }, T7);
   tl.fromTo(stamp, { scale: 2.6, opacity: 0, rotation: -30 }, { scale: 1, opacity: 1, rotation: -12, duration: 0.18, ease: "power4.out" }, T7 + 0.95);
   flash(T7 + 1.1, 0.35);
-  tl.to(s7, { y: -1920, duration: 0.18, ease: "power3.in" }, 14.58);
+  tl.to(s7, { y: -1920, duration: 0.18, ease: "power3.in" }, T7 + 1.68);
 
-  // ===== S8 · closing masthead (14.7 – 16.3) ========================================================
-  var T8 = 14.7, s8 = el("div", "scene", world, { background: "#fd800f" }); show(s8, T8, 16.3);
+  // ===== S8 · closing masthead (13.1 – 14.7) ========================================================
+  var T8 = 13.1, s8 = el("div", "scene", world, { background: "#fd800f" }); show(s8, T8, T8 + 1.6);
   var tri = el("img", "abs", s8, { left: "390px", top: "560px", width: "300px" }); tri.src = "assets/logo-triangle.png";
   var m8 = el("div", "serif abs", s8, { left: "0", width: "1080px", textAlign: "center", top: "900px", fontSize: "190px", color: "#fff", letterSpacing: "-3px" });
   var m8c = letters(m8, "THE NILE");
@@ -200,8 +171,8 @@
   tl.fromTo(m8c, { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power4.out", stagger: 0.04 }, T8 + 0.25);
   tl.fromTo(r8, { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power3.out" }, T8 + 0.55);
   tl.fromTo(i8, { opacity: 0 }, { opacity: 1, duration: 0.3 }, T8 + 0.7);
-  tl.to(s8, { opacity: 0, duration: 0.3 }, 16.0);
-  var DUR = 16.3;
+  tl.to(s8, { opacity: 0, duration: 0.3 }, T8 + 1.3);
+  var DUR = 14.7;
   tl.set({}, {}, DUR);
 
   function sync(tt) {
