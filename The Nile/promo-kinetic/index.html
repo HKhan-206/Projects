@@ -164,7 +164,6 @@
   var c1 = photoCard("assets/photos/beef-burger.jpg", 170, 170, 800, 900, -6, "50% 50%");
   var c2 = photoCard("assets/photos/grilled-chicken.jpg", 300, 860, 700, 760, 5, "50% 50%");
   var c3 = photoCard("assets/photos/chicken-burger.jpg", 110, 1150, 620, 560, -3, "50% 50%");
-  var tape = el("div", "archivo abs", s4, { left: "40px", top: "1640px", padding: "18px 34px", background: "var(--black)", color: "#fff", fontSize: "64px", transform: "rotate(-4deg)", letterSpacing: "2px" }, "FRESHLY GRILLED");
   var sq4 = [0, 1, 2].map(function (i) { return el("div", "sq", s4, { left: (860 + i * 40) + "px", top: "90px", background: i === 2 ? "var(--coral)" : "var(--black)" }); });
   var bc4 = barcode(s4, 700, 1760, 300, 80, "THE NILE", "#0b0b0b");
   tl.fromTo(s4, { x: 1080, filter: "blur(22px)" }, { x: 0, filter: "blur(0px)", duration: 0.12, ease: "power3.out" }, 5.66);
@@ -174,7 +173,6 @@
     shake(T4 + 0.16 + i * 0.2, 12);
   });
   tl.to([c1, c2, c3], { y: "-=30", duration: 1.0, ease: "none" }, T4 + 0.2);
-  tl.fromTo(tape, { scaleX: 0, transformOrigin: "0 50%" }, { scaleX: 1, duration: 0.18, ease: "power4.out" }, T4 + 0.66);
   tl.fromTo(sq4, { scale: 0 }, { scale: 1, duration: 0.1, stagger: 0.04, ease: "back.out(3)" }, T4 + 0.7);
   tl.fromTo(bc4, { opacity: 0 }, { opacity: 1, duration: 0.08 }, T4 + 0.8);
   tl.to(s4, { scale: 2.6, filter: "blur(26px)", opacity: 0, duration: 0.14, ease: "power3.in" }, 6.82);
