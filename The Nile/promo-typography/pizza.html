@@ -133,24 +133,40 @@
   tl.to([tho, qst, isx], { y: "-=40", duration: 0.6, ease: "none" }, 4.95);
   scan(5.5, 0.12);
 
-  // ===== B6 · cream: WHICH ONE / ARE YOU / HAVING + giant slanted ? (5.6 – 9.5) =================
+  // ===== B6 · cream: the words live inside one giant question mark (5.6 – 9.5) ===================
   var b6 = el("div", "scene", world, { background: "var(--cream)" }); show(b6, 5.6, DUR);
-  var gq = el("div", "big abs", b6, { left: "300px", top: "760px", fontSize: "1150px", color: "var(--orange2)", transform: "rotate(14deg)", lineHeight: "1" }, "?");
-  var w1 = el("div", "big abs", b6, { left: "70px", top: "260px", fontSize: "150px", color: "var(--black)" }, "WHICH ONE");
-  var w2 = el("div", "big abs", b6, { left: "70px", top: "420px", fontSize: "150px", color: "var(--black)" }, "ARE YOU");
-  var w3 = el("div", "big abs", b6, { left: "70px", top: "580px", fontSize: "200px", color: "var(--black)" }, "HAVING");
-  var sq = el("div", "abs", b6, { left: "70px", top: "800px", width: "300px", height: "16px", background: "var(--black)", transformOrigin: "0 50%" });
-  var parts = []; for (var i = 0; i < 14; i++) parts.push(el("div", "abs", b6, { left: (80 + (i * 137) % 900) + "px", top: (300 + (i * 251) % 1300) + "px", width: "10px", height: "10px", borderRadius: "50%", background: i % 3 ? "var(--orange2)" : "var(--black)", opacity: 0.6 }));
+  // the "?" is one thick stroke: hook -> curve -> stem, plus the dot. Text rides on/in it.
+  var HOOK = "M190,700 C190,380 400,230 560,230 C770,230 900,380 900,560 C900,740 760,800 660,870 C585,925 560,990 560,1080";
+  var STEM = "M560,1010 L560,1580";
+  var svgNS = '<svg width="1080" height="1920" viewBox="0 0 1080 1920">' +
+    '<defs><path id="qHook" d="' + HOOK + '"/><path id="qStem" d="' + STEM + '"/></defs>' +
+    '<g id="qmark">' +
+      '<path id="qStroke" d="' + HOOK + ' L560,1580" fill="none" stroke="#ff5a1f" stroke-width="230" stroke-linecap="butt" stroke-linejoin="round"/>' +
+      '<text font-family="Archivo Black" font-size="118" fill="#f3ede4" dominant-baseline="central" letter-spacing="4"><textPath id="tpHook" href="#qHook" startOffset="3%">WHICH ONE</textPath></text>' +
+      '<text font-family="Archivo Black" font-size="116" fill="#f3ede4" dominant-baseline="central" letter-spacing="4"><textPath id="tpStem" href="#qStem" startOffset="0%">HAVING</textPath></text>' +
+      '<circle id="qDot" cx="560" cy="1780" r="115" fill="#ff5a1f"/>' +
+    '</g></svg>';
+  var qs = el("div", "abs", b6, { left: 0, top: 0, width: "1080px", height: "1920px", transformOrigin: "540px 960px" }, svgNS);
+  var areYou = el("div", "big abs", b6, { left: "300px", top: "470px", width: "480px", textAlign: "center", fontSize: "112px", color: "var(--black)", lineHeight: "0.95" }, "ARE<br>YOU");
+  var stroke = qs.querySelector("#qStroke"), tpHook = qs.querySelector("#tpHook"), tpStem = qs.querySelector("#tpStem"), qdot = qs.querySelector("#qDot");
+  var L = stroke.getTotalLength();
+  var parts = []; for (var i = 0; i < 14; i++) parts.push(el("div", "abs", b6, { left: (60 + (i * 137) % 960) + "px", top: (160 + (i * 251) % 1650) + "px", width: "10px", height: "10px", borderRadius: "50%", background: i % 3 ? "var(--orange2)" : "var(--black)", opacity: 0.55 }));
   tl.fromTo(b6, { x: 1080 }, { x: 0, duration: 0.12, ease: "power3.out" }, 5.6);
-  sweep(w1, 5.72, -900, 0.3);
-  sweep(w2, 5.95, 900, 0.3);
-  tl.fromTo(w3, { scaleX: 2.4, scaleY: 0.6, filter: "blur(14px)", opacity: 0 }, { scaleX: 1, scaleY: 1, filter: "blur(0px)", opacity: 1, duration: 0.35, ease: "expo.out" }, 6.2);
-  tl.fromTo(gq, { x: 900, rotation: 50, filter: "blur(20px)", opacity: 0 }, { x: 0, rotation: 14, filter: "blur(0px)", opacity: 1, duration: 0.4, ease: "expo.out" }, 6.55);
-  shake(6.75, 18); flash(6.6, 0.4);
-  tl.fromTo(sq, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, 6.45);
-  tl.fromTo(parts, { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(3)", stagger: 0.02 }, 6.8);
-  tl.to(parts, { y: "-=60", duration: 2.4, ease: "none" }, 7.0);
-  tl.to(gq, { rotation: 10, scale: 1.04, duration: 2.4, ease: "sine.inOut" }, 7.0);
+  // the ? draws itself in one fast stroke
+  tl.fromTo(stroke, { attr: { "stroke-dasharray": L + " " + L, "stroke-dashoffset": L } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.55, ease: "power3.inOut" }, 5.68);
+  // WHICH ONE runs round the curve, HAVING drops down the stem
+  tl.fromTo(tpHook, { attr: { startOffset: "-60%" } }, { attr: { startOffset: "3%" }, duration: 0.5, ease: "expo.out" }, 5.95);
+  tl.fromTo(areYou, { scale: 2.6, filter: "blur(16px)", opacity: 0 }, { scale: 1, filter: "blur(0px)", opacity: 1, duration: 0.24, ease: "power4.out" }, 6.3);
+  shake(6.42, 12);
+  tl.fromTo(tpStem, { attr: { startOffset: "-100%" } }, { attr: { startOffset: "0%" }, duration: 0.4, ease: "expo.out" }, 6.55);
+  // the dot drops in and bounces
+  tl.fromTo(qdot, { attr: { cy: 2150 } }, { attr: { cy: 1780 }, duration: 0.45, ease: "back.out(2.2)" }, 6.9);
+  shake(7.05, 18); flash(7.02, 0.35);
+  tl.fromTo(parts, { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(3)", stagger: 0.02 }, 7.1);
+  tl.to(parts, { y: "-=60", duration: 2.2, ease: "none" }, 7.2);
+  // slow living drift while it holds
+  tl.fromTo(qs, { rotation: -2, scale: 1 }, { rotation: 2, scale: 1.04, duration: 3.6, ease: "sine.inOut" }, 5.9);
+  tl.fromTo(areYou, { rotation: -2 }, { rotation: 2, duration: 3.2, ease: "sine.inOut" }, 6.3);
   tl.set({}, {}, DUR);
 
   function sync(t) { var f = Math.floor(t * FPS); document.getElementById("grain").style.transform = "translate(" + ((f * 73) % 200 - 100) + "px," + ((f * 131) % 200 - 100) + "px)"; }
