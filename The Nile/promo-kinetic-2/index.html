@@ -55,9 +55,15 @@
   // ===== S1 · magazine cover (0 – 1.8) ===========================================================
   var s1 = el("div", "scene", world, { background: COL["donner-wrap"], transformOrigin: "0% 50%" }); show(s1, 0, 1.95);
   var p1 = wide(s1, "donner-wrap", 900);
-  // (masthead, issue line and item names removed – v2)
+  // opener: item number and name, introduced the same way as the later items (v3)
+  var n1 = el("div", "sans abs", s1, { left: "0", width: "1080px", textAlign: "center", top: "250px", fontSize: "36px", letterSpacing: "12px", color: "#111" }, "Nº 01");
+  var dw = el("div", "serif abs", s1, { left: "0", width: "1080px", textAlign: "center", top: "330px", fontSize: "146px", fontStyle: "italic", color: "#111" }, "Donner Wrap");
+  var r1 = el("div", "abs", s1, { left: "240px", top: "530px", width: "600px", height: "4px", background: "#111", transformOrigin: "50% 50%" });
   var cov = el("div", "serif abs", s1, { left: "60px", top: "1690px", fontSize: "110px", fontStyle: "italic", color: "#111" }, "Cravings sorted.");
   tl.fromTo(p1, { y: 300, scale: 1.12 }, { y: 0, scale: 1, duration: 0.6, ease: "power3.out" }, 0);
+  tl.fromTo(n1, { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.25 }, 0.2);
+  tl.fromTo(dw, { letterSpacing: "50px", opacity: 0 }, { letterSpacing: "0px", opacity: 1, duration: 0.5, ease: "power3.out" }, 0.25);
+  tl.fromTo(r1, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, 0.5);
   tl.fromTo(cov, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power2.inOut" }, 0.95);
   tl.to(p1, { scale: 1.05, duration: 1.0, ease: "none" }, 0.7);
   // page turn into the next scene
@@ -141,7 +147,7 @@
   // (S6 pizza spotlight removed – v2)
 
   // ===== S7 · film strip of all five, with a rubber stamp (11.3 – 13.1) =============================
-  var T7 = 11.3, s7 = el("div", "scene", world, { background: "#111" }); show(s7, T7, T7 + 1.85);
+  var T7 = 11.3, s7 = el("div", "scene", world, { background: "#111" }); show(s7, T7, T7 + 2.0);
   var strip = el("div", "abs", s7, { left: "90px", top: "0", width: "900px" });
   var ids = ["donner-wrap", "mix-grill-starter", "kebab-roll", "nile-special", "hot-and-spicy-pizza", "donner-wrap", "mix-grill-starter"];
   var FR = 640;
@@ -157,22 +163,9 @@
   tl.fromTo(strip, { y: 0 }, { y: -(FR * 5 - 640), duration: 1.5, ease: "power3.out" }, T7);
   tl.fromTo(stamp, { scale: 2.6, opacity: 0, rotation: -30 }, { scale: 1, opacity: 1, rotation: -12, duration: 0.18, ease: "power4.out" }, T7 + 0.95);
   flash(T7 + 1.1, 0.35);
-  tl.to(s7, { y: -1920, duration: 0.18, ease: "power3.in" }, T7 + 1.68);
 
-  // ===== S8 · closing masthead (13.1 – 14.7) ========================================================
-  var T8 = 13.1, s8 = el("div", "scene", world, { background: "#fd800f" }); show(s8, T8, T8 + 1.6);
-  var tri = el("img", "abs", s8, { left: "390px", top: "560px", width: "300px" }); tri.src = "assets/logo-triangle.png";
-  var m8 = el("div", "serif abs", s8, { left: "0", width: "1080px", textAlign: "center", top: "900px", fontSize: "190px", color: "#fff", letterSpacing: "-3px" });
-  var m8c = letters(m8, "THE NILE");
-  var r8 = el("div", "abs", s8, { left: "140px", top: "1110px", width: "800px", height: "5px", background: "#111", transformOrigin: "50% 50%" });
-  var i8 = el("div", "sans abs", s8, { left: "0", width: "1080px", textAlign: "center", top: "1140px", fontSize: "30px", letterSpacing: "10px", color: "#111" }, "ISSUE Nº 01");
-  tl.fromTo(s8, { y: 1920 }, { y: 0, duration: 0.2, ease: "power3.out" }, T8);
-  tl.fromTo(tri, { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2)" }, T8 + 0.15);
-  tl.fromTo(m8c, { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power4.out", stagger: 0.04 }, T8 + 0.25);
-  tl.fromTo(r8, { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power3.out" }, T8 + 0.55);
-  tl.fromTo(i8, { opacity: 0 }, { opacity: 1, duration: 0.3 }, T8 + 0.7);
-  tl.to(s8, { opacity: 0, duration: 0.3 }, T8 + 1.3);
-  var DUR = 14.7;
+  // (closing card removed – v3: the promo screen shows the logo elsewhere)
+  var DUR = 13.3;
   tl.set({}, {}, DUR);
 
   function sync(tt) {
