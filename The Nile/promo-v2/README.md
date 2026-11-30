@@ -9,6 +9,11 @@ no buttons, no prices and no login. It plays 13 food slides in the poster style,
 > the moulded title. More is still being added. Each addition goes live when it is merged into
 > `main`: the publish job then updates the `live-screens` branch on its own.
 > A new image or video must also be listed in `../publish/collect.sh`, or it won't be published.
+>
+> **Waiting to go live (on the working branch, not merged yet – will go live all at once with the
+> next additions):**
+> - Kinetic photo edit video slide (`videos/the-nile-kinetic-photo-edit.*`), after the Sizzler Burger.
+>   It is definitely staying in, so every preview includes it.
 
 | File | What it is |
 |---|---|
