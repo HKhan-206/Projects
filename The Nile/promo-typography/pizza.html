@@ -162,15 +162,11 @@
     });
     var span = row.length * STEP, dir = r % 2 ? 1 : -1;
     var x0 = dir < 0 ? -(r * 140) : -span + 60 - r * 140, x1 = x0 + dir * Math.min(span - 200, RUN * 300);
-    // one continuous motion: the row glides in from off-screen and eases into its steady scroll
-    // (position = steady scroll + an entry offset that dies away smoothly, so the speed never jumps)
-    (function (strip, x0, x1, dir, t0) {
-      var T = DUR - t0, v = (x1 - x0) / T, OFF = -dir * 1100, K = 5.5, p = { t: 0 };
-      tl.fromTo(p, { t: 0 }, { t: T, duration: T, ease: "none", onUpdate: function () {
-        gsap.set(strip, { x: x0 + v * p.t + OFF * Math.exp(-K * p.t) });
-      } }, t0);
-      tl.set(strip, { x: x0 + OFF }, 0);
-    })(strip, x0, x1, dir, 7.2 + r * 0.08);
+    // constant speed for the whole scene (never speeds up or stops); the row is wiped into view
+    // in the direction it travels, so nothing races across the screen
+    tl.fromTo(strip, { x: x0 }, { x: x1, duration: DUR - 6.9, ease: "none" }, 6.9);
+    tl.fromTo(band, { clipPath: dir < 0 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power2.out" }, 7.2 + r * 0.1);
   });
   tl.fromTo(b6, { x: 1080 }, { x: 0, duration: 0.12, ease: "power3.out" }, 6.9);
   sweep(w1, 6.98, -900, 0.3);
