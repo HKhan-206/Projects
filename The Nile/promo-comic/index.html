@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nile – cartoon to real</title>
+<style>
+  @font-face { font-family: "Brush"; src: url(../promo-v2/fonts/knewave-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Montserrat"; font-weight: 900; src: url(../fonts/montserrat-latin-900-normal.woff2) format("woff2"); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: #fff; transform-origin: center; }
+  .abs { position: absolute; }
+  .cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .cam img { position: absolute; left: 0; top: 0; width: 1536px; height: 2402px; display: block; }
+  .panel { position: absolute; inset: 0; overflow: hidden; }
+  .frame { position: absolute; inset: 0; pointer-events: none; }
+  .title { position: absolute; left: 0; width: 1080px; top: 230px; text-align: center; font-family: "Brush", sans-serif; line-height: 0.95; }
+  .title .ln { display: block; font-size: 168px; white-space: nowrap; -webkit-text-stroke: 26px #2a1206; paint-order: stroke fill; }
+  .title .ch { display: inline-block; }
+  .bubble { position: absolute; width: 330px; height: 260px; }
+  .bubble span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: "Brush", sans-serif; font-size: 96px; color: #d7261e; -webkit-text-stroke: 10px #1a0c06; paint-order: stroke fill; transform: rotate(-8deg); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="panel" id="panel">
+    <div class="cam" id="cam">
+      <img id="cartoon" src="assets/cartoon/hot-mexican-burger-portrait.png" alt="">
+      <img id="ink" src="assets/cartoon/hot-mexican-burger-ink.png" alt="">
+      <img id="real" src="assets/real/hot-mexican-burger-portrait.jpg" alt="">
+    </div>
+  </div>
+  <svg class="frame" id="frame" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <!-- white page around the comic panel, and the panel's ink border -->
+    <path id="gutter" fill="#fffaf0" fill-rule="evenodd" d="M-200,-200 H1280 V2120 H-200 Z M60,70 L1024,52 L1030,1860 L50,1872 Z"/>
+    <path id="border" fill="none" stroke="#111" stroke-width="16" stroke-linejoin="round" d="M60,70 L1024,52 L1030,1860 L50,1872 Z"/>
+  </svg>
+  <div class="bubble" id="bubble">
+    <svg width="330" height="260" viewBox="0 0 330 260"><polygon points="165,6 196,62 262,30 242,94 322,104 256,146 300,212 222,190 196,252 160,198 112,250 100,184 22,204 66,144 8,104 84,92 62,26 130,60" fill="#ffd400" stroke="#1a0c06" stroke-width="9" stroke-linejoin="round"/></svg>
+    <span>HOT!</span>
+  </div>
+  <div class="title" id="title"></div>
+</div>
+<script src="../promo-v2/vendor/gsap.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var W = 1080, H = 1920, FPS = 30, DUR = 5.0;
+  var stage = document.getElementById("stage"), q = new URLSearchParams(location.search);
+  function fit() { var k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = "translate(-50%,-50%) scale(" + k + ")"; }
+  fit(); addEventListener("resize", fit);
+  function $(id) { return document.getElementById(id); }
+
+  // camera: frame the burger (centre of the burger in the portrait image ~ (768, 1470))
+  var K = (1080 / 1536) * 1.3, CX = 768, CY = 1470, SX = 540, SY = 1030;
+  function camAt(k) { return { x: SX - CX * k, y: SY - CY * k, scale: k }; }
+
+  // title in the promo screen's brush lettering
+  var title = $("title");
+  [["HOT MEXICAN", "#fffaf3"], ["BURGER", "#ffc21a"]].forEach(function (L) {
+    var ln = document.createElement("span"); ln.className = "ln"; ln.style.color = L[1];
+    L[0].split("").forEach(function (c) { var s = document.createElement("span"); s.className = "ch"; s.innerHTML = c === " " ? "&nbsp;" : c; ln.appendChild(s); });
+    title.appendChild(ln);
+  });
+  var chars = title.querySelectorAll(".ch");
+  // bubble sits up and right of the jalapeños
+  gsap.set("#bubble", { left: 650, top: 470, transformOrigin: "20% 90%" });
+
+  var tl = gsap.timeline({ paused: true });
+  tl.set({}, {}, DUR);
+  var cam = $("cam");
+  tl.fromTo(cam, camAt(K * 0.97), Object.assign(camAt(K * 1.06), { duration: DUR, ease: "none" }), 0);
+
+  // 1. comic panel drops in
+  tl.fromTo("#frame", { scale: 0.92, rotation: -2, transformOrigin: "50% 50%", opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.3, ease: "back.out(1.6)" }, 0);
+  tl.set("#cartoon", { opacity: 0 }, 0);
+  tl.set("#real", { opacity: 0 }, 0);
+  // 2. the burger inks itself in, top to bottom
+  tl.fromTo("#ink", { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power2.inOut" }, 0.15);
+  // 3. colour floods in from the middle of the burger
+  tl.fromTo("#cartoon", { opacity: 1, clipPath: "circle(0px at " + CX + "px " + CY + "px)" }, { clipPath: "circle(1500px at " + CX + "px " + CY + "px)", duration: 0.45, ease: "power2.in" }, 0.75);
+  tl.to("#ink", { opacity: 0, duration: 0.3 }, 1.05);
+  tl.set("#cartoon", { clipPath: "none" }, 1.25);
+  // 4. one small burst bubble – the only effect word
+  tl.fromTo("#bubble", { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: 0.35, ease: "back.out(2.4)" }, 1.35);
+  tl.to("#bubble", { rotation: 4, duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 2 }, 1.7);
+  // 5. halftone-dot transition to the real photo; the panel bursts outwards
+  var dot = { r: 0 }, real = $("real"), CELL = 46;
+  tl.set(real, { opacity: 1 }, 2.3);
+  tl.fromTo(dot, { r: 0 }, { r: CELL * 0.74, duration: 0.45, ease: "power2.in", onUpdate: function () {
+    var m = "radial-gradient(circle at 50% 50%, #000 " + dot.r.toFixed(2) + "px, transparent " + (dot.r + 1).toFixed(2) + "px)";
+    real.style.webkitMaskImage = m; real.style.maskImage = m;
+    real.style.webkitMaskSize = real.style.maskSize = CELL + "px " + CELL + "px";
+  } }, 2.3);
+  tl.call(function () { real.style.webkitMaskImage = "none"; real.style.maskImage = "none"; }, null, 2.76);   // no mask once covered = full sharpness
+  tl.to("#bubble", { scale: 0, rotation: 30, duration: 0.2, ease: "power2.in" }, 2.3);
+  tl.to("#frame", { scale: 1.35, opacity: 0, duration: 0.4, ease: "power2.in" }, 2.45);
+  // 6. real burger holds; the name slams in
+  tl.fromTo(chars, { autoAlpha: 0, scale: 2.3, y: -30 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.32, ease: "power4.out", stagger: 0.04 }, 2.9);
+  tl.to("#title", { keyframes: { x: [10, -8, 6, -3, 0] }, duration: 0.35, ease: "none" }, 3.45);
+
+  function seek(t) { tl.time(t, false); return Promise.resolve(); }
+  window.NILE_COMIC = { tl: tl, seek: seek, fps: FPS, duration: DUR };
+  var imgs = Array.prototype.slice.call(document.images);
+  Promise.all([document.fonts.load("100px Brush")].concat(imgs.map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); })))
+    .then(function () {
+      // fit each title line inside the screen with a margin
+      title.querySelectorAll(".ln").forEach(function (ln) { var fs = 168; ln.style.fontSize = fs + "px"; function wid() { var a = ln.firstChild.getBoundingClientRect(), b = ln.lastChild.getBoundingClientRect(); return (b.right - a.left) / (stage.getBoundingClientRect().width / W); }
+        while (wid() > 940 && fs > 60) { fs -= 4; ln.style.fontSize = fs + "px"; } });
+      if (q.has("t")) seek(parseFloat(q.get("t"))); else if (!q.has("capture")) tl.play(0); else seek(0);
+      document.body.setAttribute("data-ready", "1");
+    });
+})();
+</script>
+</body>
+</html>
