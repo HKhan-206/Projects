@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nile – pop art comic edit</title>
+<style>
+  @font-face { font-family: "Bangers"; src: url(assets/bangers-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Montserrat"; font-weight: 800; src: url(../fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+  :root { --ink: #121212; --cream: #f6f0e3; --red: #e0262b; --orange: #fd7e14; --yellow: #ffd23a; --blue: #2fa4e7; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: #000; transform-origin: center; }
+  #world { position: absolute; inset: 0; }
+  .scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .abs { position: absolute; }
+  .paper { background-color: var(--cream);
+    background-image: linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px);
+    background-size: 40px 40px; }
+  .card { position: absolute; left: 50px; width: 980px; height: 664px; background: #fff; border: 10px solid var(--ink);
+    box-shadow: 16px 16px 0 var(--red); overflow: hidden; }
+  .card img { position: absolute; left: 0; top: 0; width: 960px; height: 644px; display: block; }
+  .name { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Bangers", sans-serif; letter-spacing: 3px;
+    color: #fff; -webkit-text-stroke: 16px var(--ink); paint-order: stroke fill; text-shadow: 10px 10px 0 var(--red); white-space: nowrap; line-height: 1; }
+  .ch { display: inline-block; }
+  .num { position: absolute; font-family: "Montserrat", sans-serif; font-weight: 800; font-size: 34px; letter-spacing: 6px; color: var(--ink); }
+  .tag { position: absolute; padding: 10px 30px 4px; background: var(--yellow); border: 7px solid var(--ink); box-shadow: 9px 9px 0 var(--ink);
+    font-family: "Bangers", sans-serif; font-size: 96px; letter-spacing: 3px; color: var(--ink); white-space: nowrap; }
+  .clip { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
+  .dots { position: absolute; border-radius: 50%; background-image: radial-gradient(circle, rgba(0,0,0,0.22) 32%, transparent 34%); background-size: 26px 26px; }
+  #grain { position: absolute; inset: -200px; background: url(../promo-kinetic/assets/grain.png); opacity: 0.06; mix-blend-mode: multiply; pointer-events: none; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="world"></div><div id="grain"></div><div id="flash"></div></div>
+<script src="../promo-v2/vendor/gsap.min.js"></script>
+<script src="clips.js"></script>
+<script>
+(function () {
+  "use strict";
+  var W = 1080, H = 1920, FPS = 30;
+  var stage = document.getElementById("stage"), world = document.getElementById("world"), q = new URLSearchParams(location.search);
+  function fit() { var k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = "translate(-50%,-50%) scale(" + k + ")"; }
+  fit(); addEventListener("resize", fit);
+  function el(tag, cls, parent, css, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (css) Object.assign(e.style, css); if (html != null) e.innerHTML = html; (parent || world).appendChild(e); return e; }
+  function svg(parent, inner, css) { return el("div", "abs", parent, Object.assign({ left: 0, top: 0, width: W + "px", height: H + "px" }, css || {}), '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' + inner + "</svg>"); }
+  function letters(node, text) { text.split("").forEach(function (c) { el("span", "ch", node, null, c === " " ? "&nbsp;" : c); }); return node.querySelectorAll(".ch"); }
+
+  // the 5 items (names exactly as supplied); fx = background style; motion = Seedance shot after the photo
+  var ITEMS = [
+    { id: "donner-wrap",         name: "DONNER WRAP",         fx: "dots" },
+    { id: "mix-grill-starter",   name: "MIX GRILL STARTER",   fx: "burst",  motion: { dir: "clips/mix-grill", frames: 0, from: 0, len: 1.7, tag: "SIZZLE." } },
+    { id: "kebab-roll",          name: "KEBAB ROLL",          fx: "speed" },
+    { id: "nile-special",        name: "NILE SPECIAL",        fx: "zigzag" },
+    { id: "hot-and-spicy-pizza", name: "HOT AND SPICY PIZZA", fx: "burst2", motion: { dir: "clips/pizza", frames: 0, from: 0, len: 1.8, tag: "STRETCH." } }
+  ];
+  if (window.CLIPS) ITEMS.forEach(function (it) { if (it.motion && CLIPS[it.id]) Object.assign(it.motion, CLIPS[it.id]); });
+
+  var tl = gsap.timeline({ paused: true }), seqs = [];
+  function show(sc, a, b) { tl.set(sc, { visibility: "visible" }, a); tl.set(sc, { visibility: "hidden" }, b); }
+  function flash(t, o) { tl.set("#flash", { opacity: o || 1 }, t); tl.set("#flash", { opacity: 0 }, t + 1 / FPS); }
+  function shake(t, a) { tl.fromTo(world, { x: a, y: -a * 0.6 }, { x: 0, y: 0, duration: 0.16, ease: "rough({strength: 2, points: 6, randomize: false})" }, t); }
+  function sequence(parent, dir, count) {
+    var img = el("img", "clip", parent), srcs = [];
+    for (var i = 1; i <= count; i++) srcs.push(dir + "/" + String(i).padStart(3, "0") + ".jpg");
+    var cache = srcs.map(function (s) { var im = new Image(); im.src = s; return im; });
+    img.src = srcs[0] || "";
+    return { img: img, cache: cache, show: function (t) { var i = Math.max(0, Math.min(count - 1, Math.floor(t * 24 + 1e-6))); if (img.getAttribute("src") !== srcs[i]) img.setAttribute("src", srcs[i]); } };
+  }
+
+  // ---------- background styles (pop-art, from the preset's look) --------------------------------
+  function background(sc, fx, t0) {
+    if (fx === "dots") {          // cream page, big grey halftone blobs, black zigzag slash
+      sc.className += " paper";
+      var b1 = el("div", "dots", sc, { left: "-160px", top: "120px", width: "760px", height: "760px" });
+      var b2 = el("div", "dots", sc, { left: "520px", top: "1180px", width: "700px", height: "700px" });
+      var z = svg(sc, '<polyline points="60,250 300,110 330,330 620,160 640,360 980,200" fill="none" stroke="#121212" stroke-width="34" stroke-linejoin="miter" stroke-linecap="square" pathLength="1" stroke-dasharray="1 1"/>');
+      tl.fromTo([b1, b2], { scale: 0 }, { scale: 1, duration: 0.35, ease: "back.out(1.6)", stagger: 0.06 }, t0);
+      tl.fromTo(z.querySelector("polyline"), { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.35, ease: "power2.out" }, t0 + 0.05);
+    } else if (fx === "burst" || fx === "burst2") {   // flat red/orange sunburst, turning slowly
+      var a = fx === "burst" ? "#e8401c" : "#d9261c", c = fx === "burst" ? "#fd8a1e" : "#ff9f1a";
+      sc.style.background = c;
+      var r = el("div", "abs", sc, { left: "-960px", top: "-540px", width: "3000px", height: "3000px",
+        background: "repeating-conic-gradient(" + a + " 0deg 9deg, " + c + " 9deg 18deg)" });
+      el("div", "abs", sc, { inset: 0, background: "radial-gradient(circle at 50% 50%, rgba(255,240,200,0.55) 0, rgba(255,240,200,0) 45%)" });
+      tl.fromTo(r, { rotation: 0, scale: 0.6 }, { rotation: 30, scale: 1, duration: 2.4, ease: "power2.out" }, t0);
+    } else if (fx === "speed") {  // yellow comic panel with speed lines and black panel borders
+      sc.className += " paper";
+      var p = el("div", "abs", sc, { left: "30px", top: "60px", width: "1020px", height: "1800px", background: "#f6b73c", border: "10px solid #121212", overflow: "hidden" });
+      el("div", "abs", p, { left: "-1000px", top: "-650px", width: "3000px", height: "3000px",
+        background: "repeating-conic-gradient(rgba(18,18,18,0.85) 0deg 0.7deg, rgba(0,0,0,0) 0.7deg 6deg)",
+        WebkitMaskImage: "radial-gradient(circle, transparent 0, transparent 17%, #000 30%)", maskImage: "radial-gradient(circle, transparent 0, transparent 17%, #000 30%)" });
+      tl.fromTo(p, { scale: 1.15, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "power3.out" }, t0);
+    } else if (fx === "zigzag") { // cream page, big blue and orange zigzag strokes drawing in
+      sc.className += " paper";
+      var g = svg(sc, '<polyline points="-40,560 160,180 330,640 520,170 700,620 900,160 1120,560" fill="none" stroke="#2fa4e7" stroke-width="70" stroke-linejoin="miter" pathLength="1" stroke-dasharray="1 1"/>' +
+        '<polyline points="-40,1820 170,1380 360,1800 560,1360 760,1790 960,1370 1120,1700" fill="none" stroke="#fd7e14" stroke-width="70" stroke-linejoin="miter" pathLength="1" stroke-dasharray="1 1"/>');
+      g.querySelectorAll("polyline").forEach(function (pl, i) { tl.fromTo(pl, { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.5, ease: "power2.out" }, t0 + i * 0.08); });
+    }
+  }
+
+  // ---------- one item: cartoon inks in, colours flood, halftone dissolve to the real photo -----------
+  var ITEM_T = 2.1, CARD_TOP = 520;
+  function itemScene(it, idx, t0) {
+    var sc = el("div", "scene", world), t1 = t0 + ITEM_T;
+    show(sc, t0, t1 + 0.02);
+    background(sc, it.fx, t0);
+    var rot = idx % 2 ? 2 : -2;
+    var card = el("div", "card", sc, { top: CARD_TOP + "px", transform: "rotate(" + rot + "deg)" });
+    var cart = el("img", null, card); cart.src = "assets/cartoon/" + it.id + "-aligned.png";
+    var ink = el("img", null, card); ink.src = "assets/cartoon/" + it.id + "-ink.png";
+    var real = el("img", null, card); real.src = "assets/photos/" + it.id + ".jpg";
+    var num = el("div", "num", sc, { left: "70px", top: (CARD_TOP - 80) + "px" }, "0" + (idx + 1) + " / 05");
+    var name = el("div", "name", sc, { top: (CARD_TOP + 760) + "px", fontSize: "150px" });
+    var chs = letters(name, it.name);
+    // card slams in (white, empty), ink draws top to bottom, colour floods from the middle
+    tl.set([cart, real], { opacity: 0 }, t0);
+    tl.fromTo(card, { scale: 1.35, rotation: rot - 8, opacity: 0 }, { scale: 1, rotation: rot, opacity: 1, duration: 0.2, ease: "power4.out" }, t0 + 0.02);
+    shake(t0 + 0.18, 10);
+    tl.fromTo(ink, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power2.inOut" }, t0 + 0.12);
+    tl.fromTo(cart, { opacity: 1, clipPath: "circle(0px at 480px 322px)" }, { clipPath: "circle(640px at 480px 322px)", duration: 0.32, ease: "power2.in" }, t0 + 0.55);
+    tl.to(ink, { opacity: 0, duration: 0.2 }, t0 + 0.8);
+    tl.set(cart, { clipPath: "none" }, t0 + 0.9);
+    tl.fromTo(num, { x: -200, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, ease: "power3.out" }, t0 + 0.2);
+    // halftone-dot dissolve to the real photo (mask removed afterwards for full sharpness)
+    var dot = { r: 0 }, CELL = 40, td = t0 + 1.05;
+    tl.set(real, { opacity: 1 }, td);
+    tl.fromTo(dot, { r: 0 }, { r: CELL * 0.74, duration: 0.36, ease: "power2.in", onUpdate: function () {
+      var m = "radial-gradient(circle at 50% 50%, #000 " + dot.r.toFixed(2) + "px, transparent " + (dot.r + 1).toFixed(2) + "px)";
+      real.style.webkitMaskImage = real.style.maskImage = m; real.style.webkitMaskSize = real.style.maskSize = CELL + "px " + CELL + "px";
+    } }, td);
+    tl.call(function () { real.style.webkitMaskImage = real.style.maskImage = "none"; }, null, td + 0.37);
+    tl.set(real, { webkitMaskImage: "none", maskImage: "none" }, td + 0.38);
+    flash(td + 0.36, 0.5);
+    // the name slams in
+    var fs = 150; name.style.fontSize = fs + "px";
+    tl.fromTo(chs, { autoAlpha: 0, scale: 2.4, y: -40 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.24, ease: "power4.out", stagger: 0.025 }, t0 + 1.2);
+    tl.to(card, { scale: 1.04, duration: 0.7, ease: "none" }, t1 - 0.7);
+    // whip out
+    tl.to(sc, { x: idx % 2 ? 1080 : -1080, duration: 0.1, ease: "power3.in" }, t1 - 0.08);
+    sc._name = name;
+    return t1;
+  }
+
+  // ---------- full-screen motion shot (Seedance) with comic overlay ----------------------------------
+  function motionScene(it, t0) {
+    var m = it.motion, sc = el("div", "scene", world), t1 = t0 + m.len;
+    show(sc, t0, t1 + 0.02);
+    var s = sequence(sc, m.dir, m.frames); seqs.push({ seq: s, start: t0, from: m.from });
+    el("div", "abs", sc, { inset: 0, background: "radial-gradient(circle at 50% 50%, transparent 55%, rgba(18,18,18,0.35) 100%)" });
+    el("div", "abs", sc, { inset: "34px", border: "10px solid #121212", boxShadow: "0 0 0 40px #f6f0e3" });
+    var tag = el("div", "tag", sc, { left: "110px", top: "1560px", transform: "rotate(-5deg)" }, m.tag);
+    tl.fromTo(sc, { scale: 1.2, filter: "blur(14px)" }, { scale: 1, filter: "blur(0px)", duration: 0.16, ease: "power3.out" }, t0);
+    tl.fromTo(s.img, { scale: 1 }, { scale: 1.05, duration: m.len, ease: "none" }, t0);
+    tl.fromTo(tag, { scale: 0, rotation: -25 }, { scale: 1, rotation: -5, duration: 0.3, ease: "back.out(2.4)" }, t0 + 0.35);
+    tl.to(sc, { x: -1080, duration: 0.1, ease: "power3.in" }, t1 - 0.08);
+    return t1;
+  }
+
+  // ---------- intro and end card -------------------------------------------------------------------
+  var t = 0;
+  var intro = el("div", "scene paper", world); show(intro, 0, 1.22);
+  var curve = svg(intro, '<path d="M-20,1180 C220,900 420,1460 640,1120 S960,820 1110,980" fill="none" stroke="#121212" stroke-width="5" pathLength="1" stroke-dasharray="1 1"/>');
+  var title = el("div", "name", intro, { top: "760px", fontSize: "260px" }); var tch = letters(title, "THE NILE");
+  tl.fromTo(curve.querySelector("path"), { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.7, ease: "power2.inOut" }, 0.05);
+  tl.fromTo(tch, { autoAlpha: 0, scale: 2.6, rotation: function (i) { return i % 2 ? 12 : -12; } }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.22, ease: "power4.out", stagger: 0.05 }, 0.3);
+  shake(0.55, 12);
+  tl.to(intro, { scale: 1.3, opacity: 0, filter: "blur(10px)", duration: 0.12, ease: "power2.in" }, 1.1);
+  t = 1.2;
+
+  ITEMS.forEach(function (it, i) { t = itemScene(it, i, t); if (it.motion) t = motionScene(it, t); });
+
+  var end = el("div", "scene", world, { background: "#000" }); show(end, t, t + 1.8);
+  var logo = el("img", "abs", end, { left: "130px", top: "560px", width: "820px" }); logo.src = "../promo-kinetic/assets/logo-stacked.png";
+  tl.fromTo(logo, { scale: 1.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "power3.out" }, t + 0.05);
+  tl.set(logo, { opacity: 0.3 }, t + 0.15); tl.set(logo, { opacity: 1 }, t + 0.19);
+  tl.to(end, { opacity: 0, duration: 0.25 }, t + 1.55);
+  var DUR = t + 1.8;
+  tl.set({}, {}, DUR);
+
+  // grain shifts every frame; clips follow the timeline
+  function sync(tt) {
+    var f = Math.floor(tt * FPS); document.getElementById("grain").style.transform = "translate(" + ((f * 73) % 200 - 100) + "px," + ((f * 131) % 200 - 100) + "px)";
+    seqs.forEach(function (s) { s.seq.show(Math.max(0, tt - s.start) + s.from); });
+  }
+  tl.eventCallback("onUpdate", function () { sync(tl.time()); });
+  function seek(tt) { tl.time(tt, false); sync(tt); return Promise.all(seqs.map(function (s) { var im = s.seq.img; return im.complete ? im.decode().catch(function () {}) : new Promise(function (r) { im.onload = im.onerror = r; }); })); }
+  window.NILE_POPART = { tl: tl, seek: seek, fps: FPS, duration: DUR };
+
+  // fit names that are too wide, after the font has loaded
+  var pre = [].concat.apply([], seqs.map(function (s) { return s.seq.cache; })).concat(Array.prototype.slice.call(document.images));
+  Promise.all([document.fonts.load("100px Bangers"), document.fonts.load("800 30px Montserrat")]
+    .concat(pre.map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); })))
+    .then(function () {
+      var ctx = document.createElement("canvas").getContext("2d");
+      document.querySelectorAll(".name").forEach(function (n) {
+        var fs = parseFloat(n.style.fontSize), text = n.textContent.replace(/\u00a0/g, " ");
+        function wid() { ctx.font = fs + "px Bangers"; return ctx.measureText(text).width + 3 * text.length + 30; }
+        while (wid() > 960 && fs > 40) { fs -= 4; }
+        n.style.fontSize = fs + "px";
+      });
+      if (q.has("t")) seek(parseFloat(q.get("t"))); else if (!q.has("capture")) tl.play(0); else seek(0);
+      document.body.setAttribute("data-ready", "1");
+    });
+})();
+</script>
+</body>
+</html>
