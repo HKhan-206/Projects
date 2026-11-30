@@ -14,6 +14,7 @@ no buttons, no prices and no login. It plays 13 food slides in the poster style,
 > next additions):**
 > - Kinetic photo edit video slide (`videos/the-nile-kinetic-photo-edit.*`), after the Sizzler Burger.
 >   It is definitely staying in, so every preview includes it.
+> - Kinetic photo edit 2 video slide (`videos/the-nile-kinetic-photo-edit-2.*`), after the Egg Burger.
 
 | File | What it is |
 |---|---|

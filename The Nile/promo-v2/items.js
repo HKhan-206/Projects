@@ -159,6 +159,12 @@ window.PROMO2 = {
       bgStops: [[0.0, "#fd7c14"], [3.3, "#fd7c14"], [6.7, "#fd7c14"], [10.0, "#fd7c14"], [13.3, "#fd7c14"], [16.7, "#fd7c14"], [20.0, "#fd7c14"], [23.3, "#fd7c14"], [26.6, "#fd7d14"], [30.0, "#fd7c14"], [33.3, "#fd7d14"], [36.6, "#fd7c14"], [40.0, "#fd7c14"], [43.3, "#fd7e15"], [46.6, "#fd7c14"], [50.0, "#fd7d13"], [53.3, "#fe7d13"], [56.6, "#fc7c11"], [60.0, "#fd7c14"], [63.3, "#fe7d15"], [66.6, "#fe7d15"], [69.9, "#fe7610"], [73.3, "#fd7e13"], [76.6, "#fd7e13"], [79.9, "#fd7d15"], [83.3, "#fd7d13"], [86.6, "#fd7d13"], [89.9, "#fd7e13"], [93.3, "#fd7d13"], [96.6, "#fc7d12"], [99.9, "#fd7d13"], [100, "#fd7d13"]]
     },
     {
+      id: "kinetic-photo-edit-2",
+      type: "video",
+      src: ["videos/the-nile-kinetic-photo-edit-2.mp4", "videos/the-nile-kinetic-photo-edit-2.webm"],
+      seconds: 13.3
+    },
+    {
       id: "chicken-wrap",
       title: [["CHICKEN", "w"], ["WRAP", "y"]],
       tagline: ["CRISPY CHICKEN", "FULL OF FLAVOUR"],
