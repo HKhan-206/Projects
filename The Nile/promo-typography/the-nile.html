@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nile – good idea slogan (kinetic typography)</title>
+<style>
+  @font-face { font-family: "Archivo Black"; src: url(assets/fonts/archivo-black-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Montserrat"; font-weight: 800; src: url(../fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+  :root { --black: #0d0d0d; --cream: #f3ede4; --orange: #fd7e14; --orange2: #ff5a1f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: var(--black); transform-origin: center; }
+  #world { position: absolute; inset: 0; }
+  .scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .abs { position: absolute; }
+  .big { font-family: "Archivo Black", sans-serif; text-transform: uppercase; line-height: 0.88; white-space: nowrap; letter-spacing: -0.02em; }
+  .small { font-family: "Montserrat", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.32em; white-space: nowrap; }
+  .c { left: 0; width: 1080px; text-align: center; }
+  .ch { display: inline-block; }
+  #grain { position: absolute; inset: -200px; background: url(assets/grain.png); opacity: 0.07; mix-blend-mode: overlay; pointer-events: none; }
+  #scan { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.10) 0 2px, transparent 2px 7px); }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="world"></div><div id="scan"></div><div id="grain"></div><div id="flash"></div></div>
+<script src="../promo-v2/vendor/gsap.min.js"></script>
+<script src="assets/pizzas/pizzas.js"></script>
+<script>
+(function () {
+  "use strict";
+  var W = 1080, H = 1920, FPS = 30, DUR = 9.0;
+  var stage = document.getElementById("stage"), world = document.getElementById("world"), q = new URLSearchParams(location.search);
+  function fit() { var k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = "translate(-50%,-50%) scale(" + k + ")"; }
+  fit(); addEventListener("resize", fit);
+  function el(tag, cls, parent, css, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (css) Object.assign(e.style, css); if (html != null) e.innerHTML = html; (parent || world).appendChild(e); return e; }
+  function letters(node, text) { text.split("").forEach(function (c) { el("span", "ch", node, null, c === " " ? "&nbsp;" : c); }); return node.querySelectorAll(".ch"); }
+  var tl = gsap.timeline({ paused: true });
+  function show(sc, a, b) { tl.set(sc, { visibility: "visible" }, a); tl.set(sc, { visibility: "hidden" }, b); }
+  function flash(t, o) { tl.set("#flash", { opacity: o || 1 }, t); tl.set("#flash", { opacity: 0 }, t + 1 / FPS); }
+  function scan(t, d) { tl.set("#scan", { opacity: 1 }, t); tl.set("#scan", { opacity: 0 }, t + (d || 0.1)); }
+  function shake(t, a) { tl.fromTo(world, { x: a, y: -a * 0.5 }, { x: 0, y: 0, duration: 0.18, ease: "rough({strength: 2, points: 6, randomize: false})" }, t); }
+  // fast lateral sweep with motion blur and a little skew (the reference's signature move)
+  function sweep(target, t, from, dur) { tl.fromTo(target, { x: from, skewX: from > 0 ? -18 : 18, filter: "blur(18px)", opacity: 0 }, { x: 0, skewX: 0, filter: "blur(0px)", opacity: 1, duration: dur || 0.28, ease: "expo.out" }, t); }
+  // punchy scale-in with blur
+  function punch(target, t, from, dur) { tl.fromTo(target, { scale: from || 3, filter: "blur(16px)", opacity: 0 }, { scale: 1, filter: "blur(0px)", opacity: 1, duration: dur || 0.22, ease: "power4.out" }, t); }
+  // fit a big word inside a width
+  function fitText(node, maxW) { var ctx = document.createElement("canvas").getContext("2d"), fs = parseFloat(node.style.fontSize);
+    function w() { ctx.font = fs + "px 'Archivo Black'"; return ctx.measureText(node.textContent).width * 0.98; }
+    while (w() > maxW && fs > 40) fs -= 4; node.style.fontSize = fs + "px"; }
+
+  function ghosts(sc, text, size, tops, colour, drift, t0, t1) {
+    tops.forEach(function (top, i) {
+      var g = el("div", "big abs c", sc, { top: top + "px", fontSize: size + "px", color: "transparent", WebkitTextStroke: "3px " + colour, opacity: 0.22 }, text);
+      tl.fromTo(g, { x: (i % 2 ? -1 : 1) * drift }, { x: (i % 2 ? 1 : -1) * drift, duration: t1 - t0, ease: "none" }, t0);
+      tl.fromTo(g, { opacity: 0 }, { opacity: 0.22, duration: 0.2 }, t0 + 0.1 + i * 0.04);
+    });
+  }
+  // ===== B1 · cream: GOOD FOOD (0 – 1.4) =======================================================
+  var b1 = el("div", "scene", world, { background: "var(--cream)" }); show(b1, 0, 1.4);
+  ghosts(b1, "GOOD FOOD", 190, [270, 510, 1140, 1380], "rgba(13,13,13,0.9)", 120, 0, 1.4);
+  var gf = el("div", "big abs c", b1, { top: "820px", fontSize: "190px", color: "var(--black)" });
+  var gfc = letters(gf, "GOOD FOOD");
+  tl.fromTo(gfc, { y: function (i) { return i % 2 ? -900 : 900; }, filter: "blur(16px)" }, { y: 0, filter: "blur(0px)", duration: 0.3, ease: "expo.out", stagger: 0.035 }, 0.05);
+  shake(0.45, 12);
+  tl.to(gf, { scale: 1.06, duration: 0.8, ease: "none" }, 0.5);
+  tl.to(b1, { y: -1920, filter: "blur(20px)", duration: 0.12, ease: "power3.in" }, 1.3);
+
+  // ===== B2 · black: IS ALWAYS A / GOOD / IDEA. (1.4 – 3.0) =====================================
+  var b2 = el("div", "scene", world, { background: "var(--black)" }); show(b2, 1.38, 3.02);
+  var iaa = el("div", "small abs c", b2, { top: "560px", fontSize: "60px", color: "var(--cream)" }, "IS ALWAYS A");
+  var gd = el("div", "big abs c", b2, { top: "660px", fontSize: "420px", color: "var(--orange2)" }, "GOOD");
+  var idea = el("div", "big abs c", b2, { top: "1040px", fontSize: "420px", color: "var(--cream)" }, 'IDEA<span style="color:var(--orange2)">.</span>');
+  tl.fromTo(b2, { y: 1920 }, { y: 0, duration: 0.12, ease: "power3.out" }, 1.38);
+  sweep(iaa, 1.48, -700, 0.3);
+  punch(gd, 1.7, 3.2, 0.24); shake(1.85, 16);
+  tl.fromTo(idea, { scaleX: 2.6, scaleY: 0.6, filter: "blur(14px)", opacity: 0 }, { scaleX: 1, scaleY: 1, filter: "blur(0px)", opacity: 1, duration: 0.35, ease: "expo.out" }, 2.0);
+  tl.to([iaa, gd, idea], { y: "-=30", duration: 0.8, ease: "none" }, 2.2);
+  scan(2.92, 0.1);
+
+  // ===== B3 · orange: ESPECIALLY (3.0 – 4.2) ===================================================
+  var b3 = el("div", "scene", world, { background: "var(--orange)" }); show(b3, 3.0, 4.22);
+  ghosts(b3, "ESPECIALLY", 180, [300, 540, 1140, 1380], "rgba(13,13,13,0.9)", 140, 3.0, 4.2);
+  var esp = el("div", "big abs c", b3, { top: "840px", fontSize: "180px", color: "var(--black)" }, "ESPECIALLY");
+  tl.fromTo(b3, { x: 1080 }, { x: 0, duration: 0.12, ease: "power3.out" }, 3.0);
+  tl.fromTo(esp, { scaleX: 3, scaleY: 0.5, filter: "blur(16px)", opacity: 0 }, { scaleX: 1, scaleY: 1, filter: "blur(0px)", opacity: 1, duration: 0.35, ease: "expo.out" }, 3.1);
+  shake(3.3, 12);
+  tl.to(esp, { scale: 1.07, duration: 0.8, ease: "none" }, 3.4);
+  tl.to(b3, { x: -1080, filter: "blur(20px)", duration: 0.12, ease: "power3.in" }, 4.1);
+
+  // ===== B4 · cream: WHEN IT'S / FROM (4.2 – 5.6) ============================================
+  var b4 = el("div", "scene", world, { background: "var(--cream)" }); show(b4, 4.18, 5.62);
+  var wi = el("div", "big abs c", b4, { top: "620px", fontSize: "230px", color: "var(--black)" }, "WHEN IT&rsquo;S");
+  var fr = el("div", "big abs c", b4, { top: "880px", fontSize: "440px", color: "var(--orange2)" }, "FROM");
+  tl.fromTo(b4, { x: 1080 }, { x: 0, duration: 0.12, ease: "power3.out" }, 4.18);
+  sweep(wi, 4.28, -1000, 0.3);
+  punch(fr, 4.6, 3.2, 0.24); shake(4.75, 18);
+  tl.to([wi, fr], { scale: 1.05, duration: 0.8, ease: "none" }, 4.8);
+  flash(5.58, 1);
+
+  // ===== B5 · black: the logo finishes the sentence (5.6 – 9.0) ================================
+  var b5 = el("div", "scene", world, { background: "#000" }); show(b5, 5.6, DUR);
+  var lg = el("img", "abs", b5, { left: "130px", top: "560px", width: "820px" }); lg.src = "../promo-v2/images/logo-stacked.png";
+  var l5 = el("div", "abs", b5, { left: "0", top: "1360px", width: "1080px", height: "3px", background: "var(--orange)", boxShadow: "0 0 22px 4px rgba(253,126,20,0.9)", transformOrigin: "50% 50%" });
+  punch(lg, 5.65, 1.4, 0.4);
+  tl.set(lg, { opacity: 0.3 }, 5.8); tl.set(lg, { opacity: 1 }, 5.84);
+  tl.fromTo(l5, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 5.9);
+  tl.to(lg, { scale: 1.04, duration: 3.0, ease: "none" }, 6.0);
+  tl.set({}, {}, DUR);
+
+  function sync(t) { var f = Math.floor(t * FPS); document.getElementById("grain").style.transform = "translate(" + ((f * 73) % 200 - 100) + "px," + ((f * 131) % 200 - 100) + "px)"; }
+  tl.eventCallback("onUpdate", function () { sync(tl.time()); });
+  function seek(t) { tl.time(t, false); sync(t); return Promise.resolve(); }
+  window.NILE_TYPO = { tl: tl, seek: seek, fps: FPS, duration: DUR };
+  Promise.all([document.fonts.load("100px 'Archivo Black'"), document.fonts.load("800 40px Montserrat")]
+    .concat(Array.prototype.slice.call(document.images).map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); })))
+    .then(function () {
+      document.querySelectorAll(".big.c").forEach(function (n) { fitText(n, 980); });
+      if (q.has("t")) seek(parseFloat(q.get("t"))); else if (!q.has("capture")) tl.play(0); else seek(0);
+      document.body.setAttribute("data-ready", "1");
+    });
+})();
+</script>
+</body>
+</html>
