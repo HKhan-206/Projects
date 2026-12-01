@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nile – Strawberry Millions teaser</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: #b3123f; transform-origin: center; }
+  .abs { position: absolute; }
+  #bg { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
+  #packWrap { position: absolute; left: 540px; top: 960px; width: 0; height: 0; }
+  #pack { position: absolute; width: 128px; height: 694px; left: -64px; top: -347px; filter: drop-shadow(0 30px 40px rgba(80, 0, 25, 0.45)); }
+  #glow { position: absolute; left: -330px; top: -430px; width: 660px; height: 860px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 210, 225, 0.55), rgba(255, 210, 225, 0)); }
+  #wave { position: absolute; left: 0; top: 0; width: 1080px; height: 4000px; }
+  #next { position: absolute; inset: 0; width: 1080px; height: 1920px; visibility: hidden; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="bg" alt="">
+  <div id="packWrap"><div id="glow"></div><img id="pack" src="assets/millions-pack-cut.png" alt="Strawberry Millions"></div>
+  <img id="next" src="assets/milkshake-first-frame.png" alt="">
+  <svg id="wave" viewBox="0 0 1080 4000">
+    <path d="M0,700 C180,600 300,820 540,700 C780,580 900,800 1080,700 L1080,4000 L0,4000 Z" fill="#e8476e"/>
+    <path d="M0,900 C200,800 330,1000 560,890 C790,780 920,980 1080,900 L1080,4000 L0,4000 Z" fill="#c8173f"/>
+  </svg>
+</div>
+<script src="clips.js"></script>
+<script src="../promo-v2/vendor/gsap.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var W = 1080, H = 1920, FPS = 30, CLIP = 5.0, DUR = 6.4;
+  var stage = document.getElementById("stage"), q = new URLSearchParams(location.search);
+  function fit() { var k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = "translate(-50%,-50%) scale(" + k + ")"; }
+  fit(); addEventListener("resize", fit);
+  // the animated sauce background (Kling 4.0), played frame-exact from extracted frames
+  var bg = document.getElementById("bg"), N = (window.CLIP_FRAMES || 0), srcs = [];
+  for (var i = 1; i <= N; i++) srcs.push("clips/sauce/" + String(i).padStart(3, "0") + ".jpg");
+  var cache = srcs.map(function (s) { var im = new Image(); im.src = s; return im; });
+  function showBg(t) { var i = Math.max(0, Math.min(N - 1, Math.floor(t * 24 + 1e-6))); if (bg.getAttribute("src") !== srcs[i]) bg.setAttribute("src", srcs[i]); }
+
+  var tl = gsap.timeline({ paused: true });
+  tl.set({}, {}, DUR);
+  // the pack spins in from below and settles at an angle, like the bar in the reference
+  tl.fromTo("#packWrap", { y: 1300, rotation: 40, scale: 0.7 }, { y: 0, rotation: -22, scale: 1, duration: 1.1, ease: "back.out(1.4)" }, 0.25);
+  tl.fromTo("#glow", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" }, 0.6);
+  // gentle float while the sauce swirls
+  tl.to("#packWrap", { y: -22, rotation: -19, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: 2 }, 1.35);
+  tl.fromTo("#bg", { scale: 1 }, { scale: 1.05, duration: DUR, ease: "none" }, 0);
+  // handover: a sauce wave sweeps up over everything, then carries on off the top revealing the milkshake clip's first frame
+  tl.fromTo("#wave", { y: 1920 }, { y: -1100, duration: 0.55, ease: "power2.in" }, 4.75);
+  tl.set("#next", { visibility: "visible" }, 5.3);
+  tl.to("#wave", { y: -4100, duration: 0.6, ease: "power2.out" }, 5.3);
+
+  function sync(t) { if (N) showBg(Math.min(t, CLIP - 0.05)); }
+  tl.eventCallback("onUpdate", function () { sync(tl.time()); });
+  function seek(t) { tl.time(t, false); sync(t); return bg.complete ? bg.decode().catch(function () {}) : new Promise(function (r) { bg.onload = r; }); }
+  window.NILE_TYPO = { tl: tl, seek: seek, fps: FPS, duration: DUR };
+  Promise.all(cache.concat(Array.prototype.slice.call(document.images)).map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); }))
+    .then(function () {
+      if (q.has("t")) seek(parseFloat(q.get("t"))); else if (!q.has("capture")) tl.play(0); else seek(0);
+      document.body.setAttribute("data-ready", "1");
+    });
+})();
+</script>
+</body>
+</html>
