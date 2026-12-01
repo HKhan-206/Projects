@@ -103,10 +103,8 @@
   // ===== B5 · black: the logo finishes the sentence (5.6 – 9.0) ================================
   var b5 = el("div", "scene", world, { background: "#000" }); show(b5, 5.6, DUR);
   var lg = el("img", "abs", b5, { left: "130px", top: "560px", width: "820px" }); lg.src = "../promo-v2/images/logo-stacked.png";
-  var l5 = el("div", "abs", b5, { left: "0", top: "1360px", width: "1080px", height: "3px", background: "var(--orange)", boxShadow: "0 0 22px 4px rgba(253,126,20,0.9)", transformOrigin: "50% 50%" });
   punch(lg, 5.65, 1.4, 0.4);
   tl.set(lg, { opacity: 0.3 }, 5.8); tl.set(lg, { opacity: 1 }, 5.84);
-  tl.fromTo(l5, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 5.9);
   tl.to(lg, { scale: 1.04, duration: 3.0, ease: "none" }, 6.0);
   tl.set({}, {}, DUR);
 
