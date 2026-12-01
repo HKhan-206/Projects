@@ -24,8 +24,8 @@
   <div id="packWrap"><div id="glow"></div><img id="pack" src="assets/millions-pack-cut.png" alt="Strawberry Millions"></div>
   <img id="next" src="assets/milkshake-first-frame.png" alt="">
   <svg id="wave" viewBox="0 0 1080 4000">
-    <path d="M0,700 C180,600 300,820 540,700 C780,580 900,800 1080,700 L1080,4000 L0,4000 Z" fill="#e8476e"/>
-    <path d="M0,900 C200,800 330,1000 560,890 C790,780 920,980 1080,900 L1080,4000 L0,4000 Z" fill="#c8173f"/>
+    <path d="M0,700 C180,600 300,820 540,700 C780,580 900,800 1080,700 L1080,3150 C900,3250 780,3030 540,3150 C300,3270 180,3050 0,3150 Z" fill="#e8476e"/>
+    <path d="M0,900 C200,800 330,1000 560,890 C790,780 920,980 1080,900 L1080,2950 C920,3050 790,2850 560,2960 C330,3070 200,2870 0,2950 Z" fill="#c8173f"/>
   </svg>
 </div>
 <script src="clips.js"></script>
@@ -41,6 +41,7 @@
   var bg = document.getElementById("bg"), N = (window.CLIP_FRAMES || 0), srcs = [];
   for (var i = 1; i <= N; i++) srcs.push("clips/sauce/" + String(i).padStart(3, "0") + ".jpg");
   var cache = srcs.map(function (s) { var im = new Image(); im.src = s; return im; });
+  if (!N) bg.src = "assets/background.png";   // still fallback until the clip frames exist
   function showBg(t) { var i = Math.max(0, Math.min(N - 1, Math.floor(t * 24 + 1e-6))); if (bg.getAttribute("src") !== srcs[i]) bg.setAttribute("src", srcs[i]); }
 
   var tl = gsap.timeline({ paused: true });
@@ -54,7 +55,7 @@
   // handover: a sauce wave sweeps up over everything, then carries on off the top revealing the milkshake clip's first frame
   tl.fromTo("#wave", { y: 1920 }, { y: -1100, duration: 0.55, ease: "power2.in" }, 4.75);
   tl.set("#next", { visibility: "visible" }, 5.3);
-  tl.to("#wave", { y: -4100, duration: 0.6, ease: "power2.out" }, 5.3);
+  tl.to("#wave", { y: -3300, duration: 0.6, ease: "power2.out" }, 5.3);
 
   function sync(t) { if (N) showBg(Math.min(t, CLIP - 0.05)); }
   tl.eventCallback("onUpdate", function () { sync(tl.time()); });
