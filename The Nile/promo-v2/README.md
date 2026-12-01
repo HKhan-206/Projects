@@ -16,6 +16,7 @@ no buttons, no prices and no login. It plays 13 food slides in the poster style,
 >   It is definitely staying in, so every preview includes it.
 > - Kinetic photo edit 2 video slide (`videos/the-nile-kinetic-photo-edit-2.*`), after the Egg Burger.
 > - Pizza slogan redone as a kinetic typography video (`videos/the-nile-slogan-pizza.*`), replacing the old pizza slogan slide (kept, switched off).
+> - The other three slogans redone the same way (`videos/the-nile-slogan-good-food.*`, `-quality.*`, `-the-nile.*`), old slides kept, switched off.
 
 | File | What it is |
 |---|---|

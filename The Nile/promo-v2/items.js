@@ -47,7 +47,14 @@ window.PROMO2 = {
       bgStops: [[0.0, "#fc7d11"], [3.3, "#fc7d11"], [6.7, "#fc7d11"], [10.0, "#fc7d12"], [13.3, "#fc7d11"], [16.7, "#fc7d11"], [20.0, "#fc7d12"], [23.3, "#fc7d11"], [26.6, "#fc7d12"], [30.0, "#fc7d12"], [33.3, "#fc7d12"], [36.6, "#fc7d12"], [40.0, "#fc7d12"], [43.3, "#fd7e11"], [46.6, "#fd7e13"], [50.0, "#fd7e13"], [53.3, "#fd7e13"], [56.6, "#fd7d12"], [60.0, "#fc7d12"], [63.3, "#fd7d12"], [66.6, "#fc7d14"], [69.9, "#fe7b0f"], [73.3, "#fd7a0e"], [76.6, "#fd7e13"], [79.9, "#fd7e13"], [83.3, "#fd8013"], [86.6, "#fd7f13"], [89.9, "#fd7f12"], [93.3, "#fd7f12"], [96.6, "#fd7f12"], [99.9, "#fd7f12"], [100, "#fc7f12"]]
     },
     {
+      id: "slogan-good-food-typography",
+      type: "video",
+      src: ["videos/the-nile-slogan-good-food.mp4", "videos/the-nile-slogan-good-food.webm"],
+      seconds: 10.0
+    },
+    {
       id: "slogan-good-food",
+      enabled: false,   // old version, replaced by the typography video above
       type: "slogan",
       beats: [
         { bg: "dark", hold: 0.5, out: "whipL", lines: [
@@ -85,7 +92,14 @@ window.PROMO2 = {
       bgStops: [[0.0, "#fd7e12"], [3.3, "#fd7e12"], [6.7, "#fd7e12"], [10.0, "#fd7e12"], [13.3, "#fd7e12"], [16.7, "#fd7e12"], [20.0, "#fd7f12"], [23.3, "#fc7f12"], [26.6, "#fc7f12"], [30.0, "#fd7f11"], [33.3, "#fc7f11"], [36.6, "#fd7f11"], [40.0, "#fd7f11"], [43.3, "#fd7f11"], [46.6, "#fd7f12"], [50.0, "#fd7f12"], [53.3, "#fe8012"], [56.6, "#fd8012"], [60.0, "#fd7e13"], [63.3, "#fd7f11"], [66.6, "#fe780d"], [69.9, "#fe770c"], [73.3, "#fd7d0f"], [76.6, "#fd7f11"], [79.9, "#fd7e11"], [83.3, "#fd7f12"], [86.6, "#fd7f12"], [89.9, "#fd7f12"], [93.3, "#fd7f11"], [96.6, "#fd7f12"], [99.9, "#fd7f12"], [100, "#fc7e11"]]
     },
     {
+      id: "slogan-quality-typography",
+      type: "video",
+      src: ["videos/the-nile-slogan-quality.mp4", "videos/the-nile-slogan-quality.webm"],
+      seconds: 8.5
+    },
+    {
       id: "slogan-quality",
+      enabled: false,   // old version, replaced by the typography video above
       type: "slogan",
       beats: [
         { bg: "dark", ghost: "QUALITY", hold: 0.7, out: "whipL", lines: [
@@ -179,7 +193,14 @@ window.PROMO2 = {
       bgStops: [[0.0, "#fd7b12"], [3.3, "#fc7b12"], [6.7, "#fc7b12"], [10.0, "#fc7b12"], [13.3, "#fd7b12"], [16.7, "#fd7c12"], [20.0, "#fc7c12"], [23.3, "#fc7c12"], [26.6, "#fd7c12"], [30.0, "#fc7c12"], [33.3, "#fc7c12"], [36.6, "#fd7d12"], [40.0, "#fd7e12"], [43.3, "#fd7e15"], [46.6, "#fd7f14"], [50.0, "#fd7e13"], [53.3, "#fd7e15"], [56.6, "#fd7e14"], [60.0, "#fd7e14"], [63.3, "#fd7e14"], [66.6, "#fd7d12"], [69.9, "#fc7c10"], [73.3, "#fc7c0f"], [76.6, "#fd7d12"], [79.9, "#fd7d12"], [83.3, "#fc7d13"], [86.6, "#fd7c12"], [89.9, "#fc7c12"], [93.3, "#fc7c12"], [96.6, "#fc7c12"], [99.9, "#fc7b12"], [100, "#fc7b12"]]
     },
     {
+      id: "slogan-the-nile-typography",
+      type: "video",
+      src: ["videos/the-nile-slogan-the-nile.mp4", "videos/the-nile-slogan-the-nile.webm"],
+      seconds: 9.0
+    },
+    {
       id: "slogan-the-nile",
+      enabled: false,   // old version, replaced by the typography video above
       type: "slogan",
       beats: [
         { bg: "cream", hold: 1.2, out: "up", lines: [
