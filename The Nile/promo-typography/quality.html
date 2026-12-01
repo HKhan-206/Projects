@@ -97,14 +97,13 @@
   var shots = [["../promo-v2/images/items-new/grilled-chicken-burger.webp", "GRILLED CHICKEN BURGER"], ["../promo-v2/images/items-new/peri-burger.webp", "PERI BURGER"], ["../promo-v2/images/items-new/chicken-fillet-burger.webp", "CHICKEN FILLET BURGER"]].map(function (s, i) {
     var w = el("div", "abs", frame, { inset: 0, opacity: 0 });
     var im = el("img", null, w, { width: "1590px", height: "1060px", objectFit: "cover", marginLeft: "-345px", display: "block" }); im.src = s[0];
-    var lb = el("div", "small abs", b4, { left: "0", width: "1080px", textAlign: "center", top: "1540px", fontSize: "34px", color: "var(--cream)", opacity: 0 }, s[1]);
-    return { w: w, im: im, lb: lb };
+    return { w: w, im: im };   // no names under the photos
   });
   tl.fromTo(glow, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, 4.0);
   tl.fromTo(frame, { scale: 0.7, opacity: 0, rotation: 4 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.3, ease: "back.out(1.6)" }, 4.05);
   shots.forEach(function (s, i) {
     var t = 4.15 + i * 0.68;
-    tl.set([s.w, s.lb], { opacity: 1 }, t); if (i) tl.set([shots[i - 1].w, shots[i - 1].lb], { opacity: 0 }, t);
+    tl.set(s.w, { opacity: 1 }, t); if (i) tl.set(shots[i - 1].w, { opacity: 0 }, t);
     tl.fromTo(s.im, { scale: 1.0, filter: "blur(8px)" }, { scale: 1.25, filter: "blur(0px)", duration: 0.68, ease: "power1.out" }, t);
     flash(t, 0.25);
   });

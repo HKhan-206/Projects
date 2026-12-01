@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nile – quality slogan (kinetic typography)</title>
+<style>
+  @font-face { font-family: "Archivo Black"; src: url(assets/fonts/archivo-black-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Montserrat"; font-weight: 800; src: url(../fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+  :root { --black: #0d0d0d; --cream: #f3ede4; --orange: #fd7e14; --orange2: #ff5a1f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: var(--black); transform-origin: center; }
+  #world { position: absolute; inset: 0; }
+  .scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .abs { position: absolute; }
+  .big { font-family: "Archivo Black", sans-serif; text-transform: uppercase; line-height: 0.88; white-space: nowrap; letter-spacing: -0.02em; }
+  .small { font-family: "Montserrat", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.32em; white-space: nowrap; }
+  .c { left: 0; width: 1080px; text-align: center; }
+  .ch { display: inline-block; }
+  #grain { position: absolute; inset: -200px; background: url(assets/grain.png); opacity: 0.07; mix-blend-mode: overlay; pointer-events: none; }
+  #scan { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.10) 0 2px, transparent 2px 7px); }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="world"></div><div id="scan"></div><div id="grain"></div><div id="flash"></div></div>
+<script src="../promo-v2/vendor/gsap.min.js"></script>
+<script src="assets/pizzas/pizzas.js"></script>
+<script>
+(function () {
+  "use strict";
+  var W = 1080, H = 1920, FPS = 30, DUR = 8.5;
+  var stage = document.getElementById("stage"), world = document.getElementById("world"), q = new URLSearchParams(location.search);
+  function fit() { var k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = "translate(-50%,-50%) scale(" + k + ")"; }
+  fit(); addEventListener("resize", fit);
+  function el(tag, cls, parent, css, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (css) Object.assign(e.style, css); if (html != null) e.innerHTML = html; (parent || world).appendChild(e); return e; }
+  function letters(node, text) { text.split("").forEach(function (c) { el("span", "ch", node, null, c === " " ? "&nbsp;" : c); }); return node.querySelectorAll(".ch"); }
+  var tl = gsap.timeline({ paused: true });
+  function show(sc, a, b) { tl.set(sc, { visibility: "visible" }, a); tl.set(sc, { visibility: "hidden" }, b); }
+  function flash(t, o) { tl.set("#flash", { opacity: o || 1 }, t); tl.set("#flash", { opacity: 0 }, t + 1 / FPS); }
+  function scan(t, d) { tl.set("#scan", { opacity: 1 }, t); tl.set("#scan", { opacity: 0 }, t + (d || 0.1)); }
+  function shake(t, a) { tl.fromTo(world, { x: a, y: -a * 0.5 }, { x: 0, y: 0, duration: 0.18, ease: "rough({strength: 2, points: 6, randomize: false})" }, t); }
+  // fast lateral sweep with motion blur and a little skew (the reference's signature move)
+  function sweep(target, t, from, dur) { tl.fromTo(target, { x: from, skewX: from > 0 ? -18 : 18, filter: "blur(18px)", opacity: 0 }, { x: 0, skewX: 0, filter: "blur(0px)", opacity: 1, duration: dur || 0.28, ease: "expo.out" }, t); }
+  // punchy scale-in with blur
+  function punch(target, t, from, dur) { tl.fromTo(target, { scale: from || 3, filter: "blur(16px)", opacity: 0 }, { scale: 1, filter: "blur(0px)", opacity: 1, duration: dur || 0.22, ease: "power4.out" }, t); }
+  // fit a big word inside a width
+  function fitText(node, maxW) { var ctx = document.createElement("canvas").getContext("2d"), fs = parseFloat(node.style.fontSize);
+    function w() { ctx.font = fs + "px 'Archivo Black'"; return ctx.measureText(node.textContent).width * 0.98; }
+    while (w() > maxW && fs > 40) fs -= 4; node.style.fontSize = fs + "px"; }
+
+  function ghosts(sc, text, size, tops, colour, drift, t0, t1) {
+    tops.forEach(function (top, i) {
+      var g = el("div", "big abs c", sc, { top: top + "px", fontSize: size + "px", color: "transparent", WebkitTextStroke: "3px " + colour, opacity: 0.22 }, text);
+      tl.fromTo(g, { x: (i % 2 ? -1 : 1) * drift }, { x: (i % 2 ? 1 : -1) * drift, duration: t1 - t0, ease: "none" }, t0);
+      tl.fromTo(g, { opacity: 0 }, { opacity: 0.22, duration: 0.2 }, t0 + 0.1 + i * 0.04);
+    });
+  }
+  // ===== B1 · cream: QUALITY (0 – 1.6) ========================================================
+  var b1 = el("div", "scene", world, { background: "var(--cream)" }); show(b1, 0, 1.6);
+  ghosts(b1, "QUALITY", 250, [230, 490, 1130, 1390], "rgba(13,13,13,0.9)", 120, 0, 1.6);
+  var ql = el("div", "big abs c", b1, { top: "800px", fontSize: "250px", color: "var(--black)" });
+  var qc = letters(ql, "QUALITY");
+  tl.fromTo(qc, { y: -900, filter: "blur(14px)" }, { y: 0, filter: "blur(0px)", duration: 0.32, ease: "back.out(1.6)", stagger: 0.06 }, 0.05);
+  shake(0.55, 12);
+  tl.to(ql, { scale: 1.06, duration: 0.9, ease: "none" }, 0.6);
+  tl.to(b1, { x: -1080, filter: "blur(20px)", duration: 0.12, ease: "power3.in" }, 1.5);
+
+  // ===== B2 · black: IS / OUR (1.6 – 2.7) =======================================================
+  var b2 = el("div", "scene", world, { background: "var(--black)" }); show(b2, 1.58, 2.72);
+  var is_ = el("div", "big abs c", b2, { top: "560px", fontSize: "520px", color: "var(--orange2)" }, "IS");
+  var our = el("div", "big abs c", b2, { top: "1060px", fontSize: "330px", color: "var(--cream)" }, "OUR");
+  tl.fromTo(b2, { x: 1080 }, { x: 0, duration: 0.12, ease: "power3.out" }, 1.58);
+  punch(is_, 1.66, 3.2, 0.24); shake(1.8, 16);
+  sweep(our, 1.95, -1000, 0.3);
+  tl.to([is_, our], { y: "-=30", duration: 0.7, ease: "none" }, 2.0);
+  scan(2.62, 0.1);
+
+  // ===== B3 · orange: RECIPE. (2.7 – 4.0) ===================================================
+  var b3 = el("div", "scene", world, { background: "var(--orange)" }); show(b3, 2.7, 4.02);
+  var rUp = el("div", "big abs c", b3, { top: "560px", fontSize: "270px", color: "transparent", WebkitTextStroke: "4px #0d0d0d" }, "RECIPE");
+  var rc = el("div", "big abs c", b3, { top: "820px", fontSize: "270px", color: "var(--black)" }, 'RECIPE<span style="color:var(--cream)">.</span>');
+  var rDn = el("div", "big abs c", b3, { top: "1080px", fontSize: "270px", color: "transparent", WebkitTextStroke: "4px #0d0d0d" }, "RECIPE");
+  tl.fromTo(b3, { y: 1920 }, { y: 0, duration: 0.12, ease: "power3.out" }, 2.7);
+  tl.fromTo(rc, { scaleX: 3, scaleY: 0.5, filter: "blur(16px)", opacity: 0 }, { scaleX: 1, scaleY: 1, filter: "blur(0px)", opacity: 1, duration: 0.35, ease: "expo.out" }, 2.8);
+  shake(3.0, 14);
+  sweep(rUp, 3.05, 1000, 0.28); sweep(rDn, 3.1, -1000, 0.28);
+  tl.to(rc, { scale: 1.06, duration: 0.7, ease: "none" }, 3.2);
+  tl.to(b3, { scale: 1.6, opacity: 0, duration: 0.12, ease: "power2.in" }, 3.9);
+
+  // ===== B4 · black: framed close-ups, slow push into each photo (4.0 – 6.2) =======================
+  var b4 = el("div", "scene", world, { background: "var(--black)" }); show(b4, 4.0, 6.22);
+  var glow = el("div", "abs", b4, { left: "0", top: "955px", width: "1080px", height: "3px", background: "var(--orange)", boxShadow: "0 0 22px 4px rgba(253,126,20,0.9)", transformOrigin: "0 50%" });
+  var frame = el("div", "abs", b4, { left: "90px", top: "430px", width: "900px", height: "1060px", borderRadius: "30px", overflow: "hidden", border: "3px solid #333", boxShadow: "0 40px 90px rgba(0,0,0,0.6)" });
+  var shots = [["../promo-v2/images/items-new/grilled-chicken-burger.webp", "GRILLED CHICKEN BURGER"], ["../promo-v2/images/items-new/peri-burger.webp", "PERI BURGER"], ["../promo-v2/images/items-new/chicken-fillet-burger.webp", "CHICKEN FILLET BURGER"]].map(function (s, i) {
+    var w = el("div", "abs", frame, { inset: 0, opacity: 0 });
+    var im = el("img", null, w, { width: "1590px", height: "1060px", objectFit: "cover", marginLeft: "-345px", display: "block" }); im.src = s[0];
+    var lb = el("div", "small abs", b4, { left: "0", width: "1080px", textAlign: "center", top: "1540px", fontSize: "34px", color: "var(--cream)", opacity: 0 }, s[1]);
+    return { w: w, im: im, lb: lb };
+  });
+  tl.fromTo(glow, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, 4.0);
+  tl.fromTo(frame, { scale: 0.7, opacity: 0, rotation: 4 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.3, ease: "back.out(1.6)" }, 4.05);
+  shots.forEach(function (s, i) {
+    var t = 4.15 + i * 0.68;
+    tl.set([s.w, s.lb], { opacity: 1 }, t); if (i) tl.set([shots[i - 1].w, shots[i - 1].lb], { opacity: 0 }, t);
+    tl.fromTo(s.im, { scale: 1.0, filter: "blur(8px)" }, { scale: 1.25, filter: "blur(0px)", duration: 0.68, ease: "power1.out" }, t);
+    flash(t, 0.25);
+  });
+  tl.to(b4, { x: -1080, filter: "blur(20px)", duration: 0.12, ease: "power3.in" }, 6.1);
+
+  // ===== B5 · cream: QUALITY / IS OUR / RECIPE. (6.2 – 8.5) =======================================
+  var b5 = el("div", "scene", world, { background: "var(--cream)" }); show(b5, 6.2, DUR);
+  var f1 = el("div", "big abs c", b5, { top: "560px", fontSize: "250px", color: "var(--black)" }, "QUALITY");
+  var f2 = el("div", "big abs c", b5, { top: "800px", fontSize: "250px", color: "var(--orange2)" }, "IS OUR");
+  var f3 = el("div", "big abs c", b5, { top: "1040px", fontSize: "250px", color: "var(--black)" }, 'RECIPE<span style="color:var(--orange2)">.</span>');
+  var r5 = el("div", "abs", b5, { left: "90px", top: "1330px", width: "900px", height: "8px", background: "var(--black)", transformOrigin: "50% 50%" });
+  tl.fromTo(b5, { x: 1080 }, { x: 0, duration: 0.12, ease: "power3.out" }, 6.2);
+  sweep(f1, 6.3, -900, 0.3); sweep(f2, 6.5, 900, 0.3);
+  punch(f3, 6.75, 2.6, 0.24); shake(6.9, 14);
+  tl.fromTo(r5, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, 7.0);
+  tl.to([f1, f2, f3, r5], { y: "-=30", duration: 1.6, ease: "none" }, 6.9);
+  tl.set({}, {}, DUR);
+
+  function sync(t) { var f = Math.floor(t * FPS); document.getElementById("grain").style.transform = "translate(" + ((f * 73) % 200 - 100) + "px," + ((f * 131) % 200 - 100) + "px)"; }
+  tl.eventCallback("onUpdate", function () { sync(tl.time()); });
+  function seek(t) { tl.time(t, false); sync(t); return Promise.resolve(); }
+  window.NILE_TYPO = { tl: tl, seek: seek, fps: FPS, duration: DUR };
+  Promise.all([document.fonts.load("100px 'Archivo Black'"), document.fonts.load("800 40px Montserrat")]
+    .concat(Array.prototype.slice.call(document.images).map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); })))
+    .then(function () {
+      document.querySelectorAll(".big.c").forEach(function (n) { fitText(n, 980); });
+      if (q.has("t")) seek(parseFloat(q.get("t"))); else if (!q.has("capture")) tl.play(0); else seek(0);
+      document.body.setAttribute("data-ready", "1");
+    });
+})();
+</script>
+</body>
+</html>
