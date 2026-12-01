@@ -318,6 +318,15 @@
   function foodTimeline(sc, T) {
     var tl = gsap.timeline();
     var p = sc.photo, z = sc.it.zoom || 1;
+    if (sc.it.enter === "up") {
+      // optional (per item, enter: "up"): the photograph rises in from the bottom instead of the side
+      tl.set(p, { y: H + 200, scale: 1.14 * z }, 0);
+      tl.set(p, { webkitMaskImage: "none", maskImage: "none" }, 0);   // no side fade needed when rising in (keeps it sharp)
+      tl.to(p, { y: -30, duration: 0.95, ease: "expo.out" }, 0.15);
+      tl.to(p, { scale: 0.985 * z, duration: 1.05, ease: "power3.out" }, 0.15);
+      tl.to(p, { y: 0, duration: 0.7, ease: "sine.inOut" }, 1.1);
+      tl.to(p, { scale: z, duration: 0.8, ease: "sine.inOut" }, 1.2);
+    } else {
     // the complete photograph slides in from the right: fast start, long ease-out, slight overshoot, settle
     tl.set(p, { x: W + 260, scale: 1.14 * z }, 0);
     tl.to(p, { x: -34, duration: 0.95, ease: "expo.out" }, 0.15);
@@ -329,6 +338,7 @@
     var FADE = "linear-gradient(to right, transparent 0, #000 140px)";
     tl.set(p, { webkitMaskImage: FADE, maskImage: FADE }, 0);
     tl.set(p, { webkitMaskImage: "none", maskImage: "none" }, 1.2);
+    }
 
     // background brush smears paint across
     sc.smears.forEach(function (s, i) { drawIn(tl, s, 0.2 + i * 0.12, 0.55); });
