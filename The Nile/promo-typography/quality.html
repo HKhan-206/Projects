@@ -94,7 +94,7 @@
   var b4 = el("div", "scene", world, { background: "var(--black)" }); show(b4, 4.0, 6.22);
   var glow = el("div", "abs", b4, { left: "0", top: "955px", width: "1080px", height: "3px", background: "var(--orange)", boxShadow: "0 0 22px 4px rgba(253,126,20,0.9)", transformOrigin: "0 50%" });
   var frame = el("div", "abs", b4, { left: "90px", top: "430px", width: "900px", height: "1060px", borderRadius: "30px", overflow: "hidden", border: "3px solid #333", boxShadow: "0 40px 90px rgba(0,0,0,0.6)" });
-  var shots = [["../promo-v2/images/items-new/grilled-chicken-burger.webp", "GRILLED CHICKEN BURGER"], ["../promo-v2/images/items-new/peri-burger.webp", "PERI BURGER"], ["../promo-v2/images/items-new/chicken-fillet-burger.webp", "CHICKEN FILLET BURGER"]].map(function (s, i) {
+  var shots = [["assets/photos/cheeseburger.jpg", "CHEESEBURGER"], ["../promo-v2/images/items-new/peri-burger.webp", "PERI BURGER"], ["../promo-v2/images/items-new/chicken-fillet-burger.webp", "CHICKEN FILLET BURGER"]].map(function (s, i) {
     var w = el("div", "abs", frame, { inset: 0, opacity: 0 });
     var im = el("img", null, w, { width: "1590px", height: "1060px", objectFit: "cover", marginLeft: "-345px", display: "block" }); im.src = s[0];
     return { w: w, im: im };   // no names under the photos
