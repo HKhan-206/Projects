@@ -118,7 +118,14 @@ window.PROMO2 = {
       bgStops: [[0.0, "#fd830f"], [3.3, "#fd830e"], [6.7, "#fd830f"], [10.0, "#fd830e"], [13.3, "#fd820e"], [16.7, "#fd820e"], [20.0, "#fd820e"], [23.3, "#fd820e"], [26.6, "#fd820e"], [30.0, "#fd810e"], [33.3, "#fd810e"], [36.6, "#fd810e"], [40.0, "#fd800e"], [43.3, "#fd8110"], [46.6, "#fd8010"], [50.0, "#fd7f10"], [53.3, "#fd7f0f"], [56.6, "#fd8010"], [60.0, "#fd7f10"], [63.3, "#fd7f0e"], [66.6, "#fd7d0f"], [69.9, "#fd7b0b"], [73.3, "#fc800c"], [76.6, "#fd840c"], [79.9, "#fd870c"], [83.3, "#fc880b"], [86.6, "#fc870b"], [89.9, "#fc870b"], [93.3, "#fc870b"], [96.6, "#fc860b"], [99.9, "#fd870b"], [100, "#fc870c"]]
     },
     {
+      id: "slogan-pizza-typography",
+      type: "video",
+      src: ["videos/the-nile-slogan-pizza.mp4", "videos/the-nile-slogan-pizza.webm"],
+      seconds: 13.8
+    },
+    {
       id: "slogan-pizza",
+      enabled: false,   // old version, replaced by the typography video above
       type: "slogan",
       beats: [
         { bg: "orange", ghost: "PIZZA", hold: 0.9, out: "whipR", lines: [
