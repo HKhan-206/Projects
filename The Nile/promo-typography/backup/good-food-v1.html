@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nile – good food slogan (kinetic typography)</title>
+<style>
+  @font-face { font-family: "Archivo Black"; src: url(assets/fonts/archivo-black-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Montserrat"; font-weight: 800; src: url(../fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+  :root { --black: #0d0d0d; --cream: #f3ede4; --orange: #fd7e14; --orange2: #ff5a1f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: var(--black); transform-origin: center; }
+  #world { position: absolute; inset: 0; }
+  .scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .abs { position: absolute; }
+  .big { font-family: "Archivo Black", sans-serif; text-transform: uppercase; line-height: 0.88; white-space: nowrap; letter-spacing: -0.02em; }
+  .small { font-family: "Montserrat", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.32em; white-space: nowrap; }
+  .c { left: 0; width: 1080px; text-align: center; }
+  .ch { display: inline-block; }
+  #grain { position: absolute; inset: -200px; background: url(assets/grain.png); opacity: 0.07; mix-blend-mode: overlay; pointer-events: none; }
+  #scan { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.10) 0 2px, transparent 2px 7px); }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="world"></div><div id="scan"></div><div id="grain"></div><div id="flash"></div></div>
+<script src="../promo-v2/vendor/gsap.min.js"></script>
+<script src="assets/pizzas/pizzas.js"></script>
+<script>
+(function () {
+  "use strict";
+  var W = 1080, H = 1920, FPS = 30, DUR = 10.0;
+  var stage = document.getElementById("stage"), world = document.getElementById("world"), q = new URLSearchParams(location.search);
+  function fit() { var k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = "translate(-50%,-50%) scale(" + k + ")"; }
+  fit(); addEventListener("resize", fit);
+  function el(tag, cls, parent, css, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (css) Object.assign(e.style, css); if (html != null) e.innerHTML = html; (parent || world).appendChild(e); return e; }
+  function letters(node, text) { text.split("").forEach(function (c) { el("span", "ch", node, null, c === " " ? "&nbsp;" : c); }); return node.querySelectorAll(".ch"); }
+  var tl = gsap.timeline({ paused: true });
+  function show(sc, a, b) { tl.set(sc, { visibility: "visible" }, a); tl.set(sc, { visibility: "hidden" }, b); }
+  function flash(t, o) { tl.set("#flash", { opacity: o || 1 }, t); tl.set("#flash", { opacity: 0 }, t + 1 / FPS); }
+  function scan(t, d) { tl.set("#scan", { opacity: 1 }, t); tl.set("#scan", { opacity: 0 }, t + (d || 0.1)); }
+  function shake(t, a) { tl.fromTo(world, { x: a, y: -a * 0.5 }, { x: 0, y: 0, duration: 0.18, ease: "rough({strength: 2, points: 6, randomize: false})" }, t); }
+  // fast lateral sweep with motion blur and a little skew (the reference's signature move)
+  function sweep(target, t, from, dur) { tl.fromTo(target, { x: from, skewX: from > 0 ? -18 : 18, filter: "blur(18px)", opacity: 0 }, { x: 0, skewX: 0, filter: "blur(0px)", opacity: 1, duration: dur || 0.28, ease: "expo.out" }, t); }
+  // punchy scale-in with blur
+  function punch(target, t, from, dur) { tl.fromTo(target, { scale: from || 3, filter: "blur(16px)", opacity: 0 }, { scale: 1, filter: "blur(0px)", opacity: 1, duration: dur || 0.22, ease: "power4.out" }, t); }
+  // fit a big word inside a width
+  function fitText(node, maxW) { var ctx = document.createElement("canvas").getContext("2d"), fs = parseFloat(node.style.fontSize);
+    function w() { ctx.font = fs + "px 'Archivo Black'"; return ctx.measureText(node.textContent).width * 0.98; }
+    while (w() > maxW && fs > 40) fs -= 4; node.style.fontSize = fs + "px"; }
+
+  function ghosts(sc, text, size, tops, colour, drift, t0, t1) {
+    tops.forEach(function (top, i) {
+      var g = el("div", "big abs c", sc, { top: top + "px", fontSize: size + "px", color: "transparent", WebkitTextStroke: "3px " + colour, opacity: 0.22 }, text);
+      tl.fromTo(g, { x: (i % 2 ? -1 : 1) * drift }, { x: (i % 2 ? 1 : -1) * drift, duration: t1 - t0, ease: "none" }, t0);
+      tl.fromTo(g, { opacity: 0 }, { opacity: 0.22, duration: 0.2 }, t0 + 0.1 + i * 0.04);
+    });
+  }
+  function bands(sc, items, t0) {   // full-width photo strips sliding in from alternate sides, each with its name
+    items.forEach(function (it, i) {
+      var b = el("div", "abs", sc, { left: 0, top: (170 + i * 560) + "px", width: "1080px", height: "520px", overflow: "hidden" });
+      var im = el("img", null, b, { width: "1080px", height: "720px", objectFit: "cover", marginTop: "-100px", display: "block" }); im.src = it[0];
+      var lb = el("div", "small abs", b, { left: "40px", bottom: "26px", padding: "10px 18px", background: "var(--black)", fontSize: "30px", color: "var(--cream)" }, it[1]);
+      tl.fromTo(b, { x: i % 2 ? 1080 : -1080 }, { x: 0, duration: 0.35, ease: "expo.out" }, t0 + i * 0.3);
+      tl.fromTo(im, { scale: 1.15 }, { scale: 1, duration: 2.2, ease: "power2.out" }, t0 + i * 0.3);
+      tl.fromTo(lb, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.25 }, t0 + 0.25 + i * 0.3);
+    });
+  }
+  // ===== B1 · black: SOMETIMES (0 – 1.2) ======================================================
+  var b1 = el("div", "scene", world, { background: "var(--black)" }); show(b1, 0, 1.2);
+  ghosts(b1, "SOMETIMES", 200, [260, 500, 1160, 1400], "rgba(243,237,228,0.9)", 120, 0, 1.2);
+  var smt = el("div", "big abs c", b1, { top: "830px", fontSize: "200px", color: "var(--cream)" }, "SOMETIMES");
+  var l1 = el("div", "abs", b1, { left: "90px", top: "1060px", width: "900px", height: "4px", background: "var(--orange)", boxShadow: "0 0 18px 2px rgba(253,126,20,0.8)", transformOrigin: "0 50%" });
+  tl.fromTo(smt, { scaleX: 2.6, scaleY: 0.6, filter: "blur(14px)", opacity: 0 }, { scaleX: 1, scaleY: 1, filter: "blur(0px)", opacity: 1, duration: 0.35, ease: "expo.out" }, 0.08);
+  tl.fromTo(l1, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, 0.3);
+  tl.to(smt, { scale: 1.06, duration: 0.7, ease: "none" }, 0.45);
+  tl.to(b1, { x: -1080, filter: "blur(20px)", duration: 0.12, ease: "power3.in" }, 1.1);
+
+  // ===== B2 · cream: ALL YOU / NEED IS (1.2 – 2.5) ============================================
+  var b2 = el("div", "scene", world, { background: "var(--cream)" }); show(b2, 1.18, 2.52);
+  var ay = el("div", "big abs c", b2, { top: "640px", fontSize: "250px", color: "var(--black)" }, "ALL YOU");
+  var ni = el("div", "big abs c", b2, { top: "920px", fontSize: "250px", color: "var(--orange2)" }, "NEED IS");
+  tl.fromTo(b2, { x: 1080 }, { x: 0, duration: 0.12, ease: "power3.out" }, 1.18);
+  sweep(ay, 1.3, -1000, 0.3);
+  sweep(ni, 1.55, 1000, 0.3); shake(1.7, 10);
+  tl.to([ay, ni], { y: "-=30", duration: 0.7, ease: "none" }, 1.75);
+  scan(2.42, 0.1);
+
+  // ===== B3 · orange: GOOD / FOOD. (2.5 – 4.0) ===================================================
+  var b3 = el("div", "scene", world, { background: "var(--orange)" }); show(b3, 2.5, 4.02);
+  var gUp = el("div", "big abs c", b3, { top: "250px", fontSize: "380px", color: "transparent", WebkitTextStroke: "5px #0d0d0d" }, "GOOD");
+  var gd = el("div", "big abs c", b3, { top: "610px", fontSize: "380px", color: "var(--black)" }, "GOOD");
+  var fd = el("div", "big abs c", b3, { top: "960px", fontSize: "380px", color: "var(--cream)" }, 'FOOD<span style="color:var(--black)">.</span>');
+  var fDn = el("div", "big abs c", b3, { top: "1320px", fontSize: "380px", color: "transparent", WebkitTextStroke: "5px #0d0d0d" }, "FOOD");
+  tl.fromTo(b3, { y: 1920 }, { y: 0, duration: 0.12, ease: "power3.out" }, 2.5);
+  punch(gd, 2.6, 3.2, 0.24); shake(2.75, 16);
+  punch(fd, 2.9, 3.2, 0.24); shake(3.05, 16);
+  sweep(gUp, 3.0, -1000, 0.28); sweep(fDn, 3.05, 1000, 0.28);
+  tl.to([gd, fd], { scale: 1.05, duration: 0.8, ease: "none" }, 3.15);
+  tl.to(b3, { scale: 1.6, opacity: 0, duration: 0.12, ease: "power2.in" }, 3.9);
+
+  // ===== B4 · black: three food strips (4.0 – 6.4) ==============================================
+  var b4 = el("div", "scene", world, { background: "var(--black)" }); show(b4, 4.0, 6.42);
+  bands(b4, [["../promo-v2/images/items-new/mega-burger.webp", "MEGA BURGER"], ["../promo-v2/images/items-new/chicken-tikka-wrap.webp", "CHICKEN TIKKA WRAP"], ["../promo-popart/assets/photos/mix-grill-starter.jpg", "MIX GRILL STARTER"]], 4.05);
+  tl.to(b4, { y: -1920, filter: "blur(20px)", duration: 0.12, ease: "power3.in" }, 6.3);
+
+  // ===== B5 · cream: WE'VE GOT / THAT / COVERED. (6.4 – 10.0) ===================================
+  var b5 = el("div", "scene", world, { background: "var(--cream)" }); show(b5, 6.4, DUR);
+  var wg = el("div", "big abs c", b5, { top: "520px", fontSize: "190px", color: "var(--black)" }, "WE&rsquo;VE GOT");
+  var th = el("div", "big abs c", b5, { top: "720px", fontSize: "400px", color: "transparent", WebkitTextStroke: "7px #0d0d0d" }, "THAT");
+  var cvBox = el("div", "abs", b5, { left: "60px", top: "1130px", width: "960px", height: "250px", background: "var(--black)", transformOrigin: "0 50%" });
+  var cv = el("div", "big abs c", b5, { top: "1160px", fontSize: "200px", color: "var(--cream)" }, 'COVERED<span style="color:var(--orange2)">.</span>');
+  var parts = []; for (var i = 0; i < 14; i++) parts.push(el("div", "abs", b5, { left: (60 + (i * 137) % 960) + "px", top: (160 + (i * 251) % 1650) + "px", width: "10px", height: "10px", borderRadius: "50%", background: i % 3 ? "var(--orange2)" : "var(--black)", opacity: 0.55 }));
+  tl.fromTo(b5, { y: 1920 }, { y: 0, duration: 0.12, ease: "power3.out" }, 6.4);
+  sweep(wg, 6.5, -900, 0.3);
+  tl.fromTo(th, { scaleX: 2.6, scaleY: 0.6, filter: "blur(14px)", opacity: 0 }, { scaleX: 1, scaleY: 1, filter: "blur(0px)", opacity: 1, duration: 0.35, ease: "expo.out" }, 6.75);
+  tl.fromTo(cvBox, { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power4.out" }, 7.1);
+  punch(cv, 7.3, 2.6, 0.24); shake(7.45, 14); flash(7.32, 0.3);
+  tl.fromTo(parts, { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(3)", stagger: 0.02 }, 7.5);
+  tl.to(parts, { y: "-=70", duration: 2.4, ease: "none" }, 7.6);
+  tl.to([wg, th, cv, cvBox], { y: "-=30", duration: 2.6, ease: "none" }, 7.4);
+  tl.set({}, {}, DUR);
+
+  function sync(t) { var f = Math.floor(t * FPS); document.getElementById("grain").style.transform = "translate(" + ((f * 73) % 200 - 100) + "px," + ((f * 131) % 200 - 100) + "px)"; }
+  tl.eventCallback("onUpdate", function () { sync(tl.time()); });
+  function seek(t) { tl.time(t, false); sync(t); return Promise.resolve(); }
+  window.NILE_TYPO = { tl: tl, seek: seek, fps: FPS, duration: DUR };
+  Promise.all([document.fonts.load("100px 'Archivo Black'"), document.fonts.load("800 40px Montserrat")]
+    .concat(Array.prototype.slice.call(document.images).map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); })))
+    .then(function () {
+      document.querySelectorAll(".big.c").forEach(function (n) { fitText(n, 980); });
+      if (q.has("t")) seek(parseFloat(q.get("t"))); else if (!q.has("capture")) tl.play(0); else seek(0);
+      document.body.setAttribute("data-ready", "1");
+    });
+})();
+</script>
+</body>
+</html>
