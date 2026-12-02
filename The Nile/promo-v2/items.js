@@ -85,6 +85,12 @@ window.PROMO2 = {
       bgStops: [[0.0, "#fd8113"], [3.3, "#fd8113"], [6.7, "#fd8113"], [10.0, "#fd8113"], [13.3, "#fd8113"], [16.7, "#fd8112"], [20.0, "#fd8112"], [23.3, "#fd8112"], [26.6, "#fd8113"], [30.0, "#fd8112"], [33.3, "#fd8112"], [36.6, "#fd8113"], [40.0, "#fd8013"], [43.3, "#fe8113"], [46.6, "#fe8115"], [50.0, "#fe8114"], [53.3, "#fe8113"], [56.6, "#fe8115"], [60.0, "#fe8115"], [63.3, "#fd7e13"], [66.6, "#fd7e13"], [69.9, "#fe770c"], [73.3, "#fd7d10"], [76.6, "#fd7f11"], [79.9, "#fd8014"], [83.3, "#fd8013"], [86.6, "#fd8013"], [89.9, "#fd8113"], [93.3, "#fd8113"], [96.6, "#fd8013"], [99.9, "#fd8113"], [100, "#fe8013"]]
     },
     {
+      id: "strawberry-millions-milkshake",
+      type: "video",
+      src: ["videos/the-nile-strawberry-millions-milkshake.mp4", "videos/the-nile-strawberry-millions-milkshake.webm"],
+      seconds: 14.0
+    },
+    {
       id: "chicken-fillet-burger",
       title: [["CHICKEN", "w"], ["FILLET", "w"], ["BURGER", "y"]],
       tagline: ["CRISPY & GOLDEN", "BUILT TO SATISFY"],
