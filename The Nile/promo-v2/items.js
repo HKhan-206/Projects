@@ -183,7 +183,7 @@ window.PROMO2 = {
       id: "kinetic-photo-edit-2",
       type: "video",
       src: ["videos/the-nile-kinetic-photo-edit-2.mp4", "videos/the-nile-kinetic-photo-edit-2.webm"],
-      seconds: 13.3
+      seconds: 14.05
     },
     {
       id: "chicken-wrap",
