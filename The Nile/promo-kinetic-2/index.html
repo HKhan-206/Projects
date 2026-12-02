@@ -170,23 +170,24 @@
   var DUR = 13.3;
   tl.set({}, {}, DUR);
 
-  // ===== INTRO (v4): quick camera-shutter flashes of the five products on black, then the cover snaps in =====
-  var OFF = 1.1, SKIP = 0.75;   // intro length; the cover is joined at its 0.75 s point so it arrives fully formed
+  // ===== INTRO (v5): a closed magazine cover that flips open to the Donner Wrap page =====
+  var OFF = 1.25, SKIP = 0.75;   // intro length; the first page is joined at its 0.75 s point so it is fully formed
   var intro = document.getElementById("intro"), itl = gsap.timeline();
-  var shots = ["donner-wrap", "mix-grill-starter", "kebab-roll", "nile-special", "hot-and-spicy-pizza"].map(function (id) {
-    return el("div", "shot", intro, { backgroundImage: "url(../promo-popart/assets/photos/" + id + ".jpg)" });
-  });
-  shots.forEach(function (sh, i) {
-    var t = 0.08 + i * 0.18;
-    itl.set(sh, { opacity: 1 }, t);
-    itl.fromTo(sh, { scale: 1.18 }, { scale: 1.05, duration: 0.16, ease: "power2.out", immediateRender: false }, t);
-    itl.set(sh, { opacity: 0 }, t + 0.16);
-    itl.set("#flash", { opacity: 0.85 }, t); itl.set("#flash", { opacity: 0 }, t + 1 / FPS);
-  });
+  intro.style.background = "transparent"; intro.style.perspective = "2400px";
+  var cover = el("div", "abs", intro, { inset: 0, background: "#0d0d0d", transformOrigin: "0% 50%", backfaceVisibility: "hidden", overflow: "hidden" });
+  el("div", "abs", cover, { left: "60px", top: "70px", right: "60px", height: "10px", background: "#fd800f" });
+  el("div", "sans abs", cover, { left: "60px", top: "110px", fontSize: "34px", letterSpacing: "12px", color: "#fff4e2" }, "ISSUE Nº 01");
+  el("div", "sans abs", cover, { right: "60px", top: "110px", fontSize: "34px", letterSpacing: "12px", color: "#fd800f" }, "THE MENU");
+  var hero = el("div", "abs", cover, { left: "60px", top: "230px", width: "960px", height: "1180px", background: "url(../promo-popart/assets/photos/mix-grill-starter.jpg) center/cover", border: "10px solid #fd800f" });
+  el("div", "serif abs", cover, { left: "60px", top: "1450px", fontSize: "150px", fontStyle: "italic", color: "#fff4e2" }, "Five");
+  el("div", "serif abs", cover, { left: "60px", top: "1600px", fontSize: "150px", fontStyle: "italic", color: "#fd800f" }, "favourites.");
+  var shade = el("div", "abs", intro, { inset: 0, background: "linear-gradient(90deg, rgba(0,0,0,0.55), rgba(0,0,0,0))", opacity: 0, pointerEvents: "none" });
   itl.set(intro, { opacity: 1 }, 0);
-  itl.set(shots, { opacity: 0 }, 0);
-  gsap.set(shots, { opacity: 0 });
-  itl.set("#flash", { opacity: 1 }, OFF - 0.02); itl.set("#flash", { opacity: 0 }, OFF + 1 / FPS);
+  itl.fromTo(cover, { scale: 1.12, rotationY: 0 }, { scale: 1, duration: 0.3, ease: "power3.out" }, 0);
+  itl.fromTo(hero, { scale: 1.08 }, { scale: 1, duration: 0.8, ease: "power2.out" }, 0);
+  // the cover turns like a page, hinged on the left, uncovering the first page underneath
+  itl.to(cover, { rotationY: -115, duration: 0.5, ease: "power2.in" }, 0.72);
+  itl.fromTo(shade, { opacity: 0.6 }, { opacity: 0, duration: 0.5, ease: "power1.in" }, 0.72);
   itl.set(intro, { opacity: 0 }, OFF);
   var master = gsap.timeline({ paused: true });
   master.add(itl, 0);
