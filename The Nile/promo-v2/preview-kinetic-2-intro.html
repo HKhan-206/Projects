@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nile – Promo preview – kinetic video 2 with intro</title>
+<link rel="stylesheet" href="promo-v2.css">
+</head>
+<body>
+<div id="stage"></div>
+<script src="vendor/gsap.min.js"></script>
+<script>
+  window.PROMO_OPTIONS = { topDrip: { video: "images/cheese-drip.webm", height: 560, start: 0, duration: 12, slideOut: false },
+    hideTopSmear: true, hideTagline: true, titleOffset: 80, moldedTitle: true };
+</script>
+<script src="items.js"></script>
+<script>
+  // PREVIEW ONLY: Egg Burger, then kinetic video 2 with the new intro, then Chicken Wrap
+  var keep = ["egg-burger", "kinetic-photo-edit-2", "chicken-wrap"];
+  window.PROMO2.slides = window.PROMO2.slides.filter(function (s) { return keep.indexOf(s.id) >= 0; });
+  window.PROMO2.slides.forEach(function (s) { if (s.id === "kinetic-photo-edit-2") { s.src = ["images/preview/kinetic-2-intro/preview-kinetic-2-intro.mp4"]; s.seconds = 13.65; } });
+</script>
+<script src="promo-v2.js"></script>
+</body>
+</html>

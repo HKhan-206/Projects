@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nile – kinetic photo edit 2</title>
+<style>
+  @font-face { font-family: "Playfair"; font-weight: 900; src: url(assets/fonts/playfair-display-latin-900-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Playfair"; font-weight: 900; font-style: italic; src: url(assets/fonts/playfair-display-latin-900-italic.woff2) format("woff2"); }
+  @font-face { font-family: "Montserrat"; font-weight: 800; src: url(../fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Montserrat"; font-weight: 900; src: url(../fonts/montserrat-latin-900-normal.woff2) format("woff2"); }
+  :root { --orange: #fd800f; --ink: #111; --cream: #fff4e2; --red: #c8201e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: #000; transform-origin: center; perspective: 2200px; }
+  #world { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .abs { position: absolute; }
+  .serif { font-family: "Playfair", serif; font-weight: 900; line-height: 0.9; white-space: nowrap; }
+  .sans { font-family: "Montserrat", sans-serif; font-weight: 900; white-space: nowrap; }
+  .ch { display: inline-block; }
+  .clip { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
+  .wide { position: absolute; left: 0; width: 1080px; height: 720px; }
+  #grain { position: absolute; inset: -200px; background: url(assets/grain.png); opacity: 0.06; mix-blend-mode: overlay; pointer-events: none; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="world"></div><div id="grain"></div><div id="flash"></div></div>
+<script src="../promo-v2/vendor/gsap.min.js"></script>
+<script src="clips.js"></script>
+<script>
+(function () {
+  "use strict";
+  var W = 1080, H = 1920, FPS = 30;
+  var stage = document.getElementById("stage"), world = document.getElementById("world"), q = new URLSearchParams(location.search);
+  function fit() { var k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = "translate(-50%,-50%) scale(" + k + ")"; }
+  fit(); addEventListener("resize", fit);
+  function el(tag, cls, parent, css, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (css) Object.assign(e.style, css); if (html != null) e.innerHTML = html; (parent || world).appendChild(e); return e; }
+  function letters(node, text) { text.split("").forEach(function (c) { el("span", "ch", node, null, c === " " ? "&nbsp;" : c); }); return node.querySelectorAll(".ch"); }
+  var COL = { "donner-wrap": "#fc8217", "mix-grill-starter": "#fe8214", "kebab-roll": "#fe8013", "nile-special": "#fd800f", "hot-and-spicy-pizza": "#fe7e0f" };
+  var tl = gsap.timeline({ paused: true }), seqs = [];
+  function show(sc, a, b) { tl.set(sc, { visibility: "visible" }, a); tl.set(sc, { visibility: "hidden" }, b); }
+  function flash(t, o) { tl.set("#flash", { opacity: o || 1 }, t); tl.set("#flash", { opacity: 0 }, t + 1 / FPS); }
+  function sequence(parent, dir, count) {
+    var img = el("img", "clip", parent), srcs = [];
+    for (var i = 1; i <= count; i++) srcs.push(dir + "/" + String(i).padStart(3, "0") + ".jpg");
+    var cache = srcs.map(function (s) { var im = new Image(); im.src = s; return im; });
+    img.src = srcs[0] || "";
+    return { img: img, cache: cache, show: function (t) { var i = Math.max(0, Math.min(count - 1, Math.floor(t * 24 + 1e-6))); if (img.getAttribute("src") !== srcs[i]) img.setAttribute("src", srcs[i]); } };
+  }
+  function wide(parent, id, top) { var i = el("img", "wide", parent, { top: top + "px" }); i.src = "assets/wide/" + id + ".png"; return i; }
+  var CL = window.CLIPS || {};
+
+  // ===== S1 · magazine cover (0 – 1.8) ===========================================================
+  var s1 = el("div", "scene", world, { background: COL["donner-wrap"], transformOrigin: "0% 50%" }); show(s1, 0, 1.95);
+  var p1 = wide(s1, "donner-wrap", 900);
+  // opener: item number and name, introduced the same way as the later items (v3)
+  var n1 = el("div", "sans abs", s1, { left: "0", width: "1080px", textAlign: "center", top: "250px", fontSize: "36px", letterSpacing: "12px", color: "#111" }, "Nº 01");
+  var dw = el("div", "serif abs", s1, { left: "0", width: "1080px", textAlign: "center", top: "330px", fontSize: "146px", fontStyle: "italic", color: "#111" }, "Donner Wrap");
+  var r1 = el("div", "abs", s1, { left: "240px", top: "530px", width: "600px", height: "4px", background: "#111", transformOrigin: "50% 50%" });
+  var cov = el("div", "serif abs", s1, { left: "60px", top: "1690px", fontSize: "110px", fontStyle: "italic", color: "#111" }, "Cravings sorted.");
+  tl.fromTo(p1, { y: 300, scale: 1.12 }, { y: 0, scale: 1, duration: 0.6, ease: "power3.out" }, 0);
+  tl.fromTo(n1, { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.25 }, 0.2);
+  tl.fromTo(dw, { letterSpacing: "50px", opacity: 0 }, { letterSpacing: "0px", opacity: 1, duration: 0.5, ease: "power3.out" }, 0.25);
+  tl.fromTo(r1, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, 0.5);
+  tl.fromTo(cov, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power2.inOut" }, 0.95);
+  tl.to(p1, { scale: 1.05, duration: 1.0, ease: "none" }, 0.7);
+  // page turn into the next scene
+  tl.to(s1, { rotationY: -100, duration: 0.3, ease: "power2.in" }, 1.65);
+
+  // ===== S2 · Donner Wrap drizzle (Seedance) with a ticker band (1.8 – 4.9) =========================
+  var T2 = 1.8, D2 = 3.1, s2 = el("div", "scene", world); show(s2, T2, T2 + D2);
+  world.insertBefore(s2, s1);   // sits under the turning page
+  var c2 = CL.donner || { frames: 0, from: 0 };
+  var sq2 = sequence(s2, "clips/donner", c2.frames); seqs.push({ seq: sq2, start: T2, from: c2.from });
+  var band = el("div", "abs", s2, { left: "-200px", top: "1380px", width: "1480px", height: "120px", background: "#111", transform: "rotate(-7deg)", overflow: "hidden" });
+  var tick = el("div", "sans abs", band, { left: "0", top: "28px", fontSize: "60px", color: "#fff", letterSpacing: "4px" },
+    "DONNER WRAP &nbsp;/&nbsp; DONNER WRAP &nbsp;/&nbsp; DONNER WRAP &nbsp;/&nbsp; DONNER WRAP &nbsp;/&nbsp; DONNER WRAP &nbsp;/&nbsp;");
+  var n2 = el("div", "serif abs", s2, { left: "60px", top: "70px", fontSize: "90px", fontStyle: "italic", color: "#fff", textShadow: "0 4px 18px rgba(0,0,0,0.35)" }, "Nº 01");
+  tl.fromTo(band, { scaleX: 0, transformOrigin: "100% 50%" }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, T2 + 0.35);
+  tl.fromTo(tick, { x: 0 }, { x: -900, duration: D2, ease: "none" }, T2);
+  tl.fromTo(n2, { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.3 }, T2 + 0.3);
+  tl.fromTo(sq2.img, { scale: 1 }, { scale: 1.04, duration: D2, ease: "none" }, T2);
+  // zoom-cut out
+  tl.to(s2, { scale: 1.6, opacity: 0, duration: 0.14, ease: "power2.in" }, T2 + D2 - 0.12);
+
+  // ===== S3 · Mix Grill Starter in sliding strips, tracking-in serif (4.9 – 6.5) ===================
+  var T3 = 4.9, s3 = el("div", "scene", world, { background: COL["mix-grill-starter"] }); show(s3, T3, 6.55);
+  var strips = [0, 1, 2, 3].map(function (i) {
+    var s = el("div", "abs", s3, { left: (i * 270) + "px", top: "780px", width: "270px", height: "720px", overflow: "hidden" });
+    var im = el("img", null, s, { position: "absolute", left: (-i * 270) + "px", top: 0, width: "1080px", height: "720px" }); im.src = "assets/wide/mix-grill-starter.png";
+    return s;
+  });
+  var mg1 = el("div", "serif abs", s3, { left: "0", width: "1080px", textAlign: "center", top: "230px", fontSize: "190px", fontStyle: "italic", color: "#111" }, "Mix Grill");
+  var mg2 = el("div", "sans abs", s3, { left: "0", width: "1080px", textAlign: "center", top: "470px", fontSize: "96px", color: "#fff" }, "STARTER");
+  var n3 = el("div", "sans abs", s3, { left: "60px", top: "1600px", fontSize: "34px", letterSpacing: "10px", color: "#111" }, "Nº 02");
+  var r3 = el("div", "abs", s3, { left: "60px", top: "1650px", width: "960px", height: "4px", background: "#111", transformOrigin: "0 50%" });
+  strips.forEach(function (s, i) { tl.fromTo(s, { y: i % 2 ? 1300 : -1300 }, { y: 0, duration: 0.32, ease: "power4.out" }, T3 + 0.04 + i * 0.05); });
+  tl.fromTo(mg1, { letterSpacing: "60px", opacity: 0 }, { letterSpacing: "0px", opacity: 1, duration: 0.45, ease: "power3.out" }, T3 + 0.25);
+  tl.fromTo(mg2, { letterSpacing: "50px", opacity: 0 }, { letterSpacing: "14px", opacity: 1, duration: 0.45, ease: "power3.out" }, T3 + 0.4);
+  tl.fromTo(r3, { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.out" }, T3 + 0.5);
+  tl.fromTo(n3, { opacity: 0 }, { opacity: 1, duration: 0.2 }, T3 + 0.6);
+  tl.to(strips, { scale: 1.04, duration: 0.8, ease: "none" }, T3 + 0.4);
+  // strips leave in alternate directions
+  strips.forEach(function (s, i) { tl.to(s, { y: i % 2 ? -1400 : 1400, duration: 0.22, ease: "power3.in" }, 6.3 + i * 0.02); });
+  tl.to([mg1, mg2, n3, r3], { opacity: 0, duration: 0.15 }, 6.35);
+
+  // ===== S4 · Kebab Roll on a till receipt (6.5 – 8.3) ==============================================
+  var T4 = 6.5, s4 = el("div", "scene", world, { background: "radial-gradient(circle at 50% 45%, #3a3a3a 0, #141414 70%)" }); show(s4, T4, 8.35);
+  var rc = el("div", "abs", s4, { left: "190px", top: "0", width: "700px", background: "#fbf8f1", padding: "50px 46px 60px",
+    fontFamily: "'DejaVu Sans Mono', monospace", fontSize: "34px", color: "#222", lineHeight: "1.5", boxShadow: "0 30px 60px rgba(0,0,0,0.5)",
+    WebkitMaskImage: "linear-gradient(#000,#000)", clipPath: "polygon(0 14px, 4% 0, 8% 14px, 12% 0, 16% 14px, 20% 0, 24% 14px, 28% 0, 32% 14px, 36% 0, 40% 14px, 44% 0, 48% 14px, 52% 0, 56% 14px, 60% 0, 64% 14px, 68% 0, 72% 14px, 76% 0, 80% 14px, 84% 0, 88% 14px, 92% 0, 96% 14px, 100% 0, 100% 100%, 0 100%)" },
+    '<div style="text-align:center;font-weight:bold;font-size:54px;letter-spacing:6px">THE NILE</div>' +
+    '<div style="text-align:center">ORDER Nº 03</div><div>--------------------------</div>' +
+    '<div style="height:410px;margin:14px 0;background:url(../promo-popart/assets/photos/kebab-roll.jpg) center/cover"></div>' +
+    '<div>1 x KEBAB ROLL</div><div>--------------------------</div><div style="text-align:center;font-weight:bold">CRAVINGS SORTED</div><div style="text-align:center">THANK YOU</div>');
+  var kr = el("div", "serif abs", s4, { left: "0", width: "1080px", textAlign: "center", top: "1560px", fontSize: "150px", color: "#fff", fontStyle: "italic" }, "Kebab Roll");
+  tl.fromTo(rc, { y: 1950 }, { y: 260, duration: 0.7, ease: "power3.out" }, T4);
+  tl.to(rc, { y: 210, duration: 1.0, ease: "none" }, T4 + 0.7);
+  tl.fromTo(kr, { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, T4 + 0.6);
+  // the receipt photo zooms up to fill the screen (zoom-cut)
+  tl.to(rc, { scale: 3.2, y: 0, transformOrigin: "50% 40%", opacity: 0, duration: 0.2, ease: "power2.in" }, 8.12);
+  tl.to(kr, { opacity: 0, duration: 0.1 }, 8.12);
+
+  // ===== S5 · Nile Special chips (Seedance), letterbox words (8.3 – 11.3) ============================
+  var T5 = 8.3, D5 = 3.0, s5 = el("div", "scene", world); show(s5, T5, T5 + D5);
+  var c5 = CL.chips || { frames: 0, from: 0 };
+  var sq5 = sequence(s5, "clips/chips", c5.frames); seqs.push({ seq: sq5, start: T5, from: c5.from });
+  var barT = el("div", "abs", s5, { left: 0, top: 0, width: "1080px", height: "250px", background: "#111" });
+  var barB = el("div", "abs", s5, { left: 0, bottom: 0, width: "1080px", height: "250px", background: "#111" });
+  var bb1 = el("div", "serif abs", barT, { left: "0", width: "1080px", textAlign: "center", top: "70px", fontSize: "120px", fontStyle: "italic", color: "#fff" }, "Big bite.");
+  var bb2 = el("div", "serif abs", barB, { left: "0", width: "1080px", textAlign: "center", top: "50px", fontSize: "120px", fontStyle: "italic", color: "#fd800f" }, "Big flavour.");
+  var ns = el("div", "sans abs", s5, { left: "60px", top: "290px", fontSize: "40px", letterSpacing: "10px", color: "#fff", textShadow: "0 3px 12px rgba(0,0,0,0.5)" }, "Nº 04 · NILE SPECIAL");
+  tl.fromTo(s5, { scale: 1.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.18, ease: "power3.out" }, T5);
+  tl.fromTo(barT, { yPercent: -100 }, { yPercent: 0, duration: 0.35, ease: "power3.out" }, T5 + 0.15);
+  tl.fromTo(barB, { yPercent: 100 }, { yPercent: 0, duration: 0.35, ease: "power3.out" }, T5 + 0.15);
+  tl.fromTo(bb1, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power2.inOut" }, T5 + 0.5);
+  tl.fromTo(bb2, { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power2.inOut" }, T5 + 0.9);
+  tl.fromTo(ns, { opacity: 0 }, { opacity: 1, duration: 0.3 }, T5 + 0.6);
+  tl.fromTo(sq5.img, { scale: 1 }, { scale: 1.04, duration: D5, ease: "none" }, T5);
+  // the bars close to black
+  tl.to(barT, { height: "960px", duration: 0.2, ease: "power3.in" }, T5 + D5 - 0.2);
+  tl.to(barB, { height: "960px", duration: 0.2, ease: "power3.in" }, T5 + D5 - 0.2);
+  tl.to([bb1, bb2], { opacity: 0, duration: 0.1 }, T5 + D5 - 0.2);
+
+  // (S6 pizza spotlight removed – v2)
+
+  // ===== S7 · film strip of all five, with a rubber stamp (11.3 – 13.1) =============================
+  var T7 = 11.3, s7 = el("div", "scene", world, { background: "#111" }); show(s7, T7, T7 + 2.0);
+  var strip = el("div", "abs", s7, { left: "90px", top: "0", width: "900px" });
+  var ids = ["donner-wrap", "mix-grill-starter", "kebab-roll", "nile-special", "hot-and-spicy-pizza", "donner-wrap", "mix-grill-starter"];
+  var FR = 640;
+  ids.forEach(function (id, i) {
+    var f = el("div", "abs", strip, { left: "0", top: (i * FR) + "px", width: "900px", height: FR + "px", background: "#1a1a1a", borderLeft: "70px solid #1a1a1a", borderRight: "70px solid #1a1a1a" });
+    el("div", "abs", f, { left: "0", top: "30px", width: "760px", height: "580px", background: "url(../promo-popart/assets/photos/" + id + ".jpg) center/cover" });
+    [0, 1, 2, 3].forEach(function (k) {
+      el("div", "abs", f, { left: "-52px", top: (40 + k * 160) + "px", width: "34px", height: "60px", background: "#f2f2f2", borderRadius: "6px" });
+      el("div", "abs", f, { right: "-52px", top: (40 + k * 160) + "px", width: "34px", height: "60px", background: "#f2f2f2", borderRadius: "6px" });
+    });
+  });
+  var stamp = el("div", "sans abs", s7, { left: "130px", top: "830px", padding: "14px 30px", border: "9px solid #c8201e", color: "#c8201e", fontSize: "70px", letterSpacing: "4px", transform: "rotate(-12deg)", background: "rgba(255,244,226,0.9)" }, "CRAVINGS SORTED");
+  tl.fromTo(strip, { y: 0 }, { y: -(FR * 5 - 640), duration: 1.5, ease: "power3.out" }, T7);
+  tl.fromTo(stamp, { scale: 2.6, opacity: 0, rotation: -30 }, { scale: 1, opacity: 1, rotation: -12, duration: 0.18, ease: "power4.out" }, T7 + 0.95);
+  flash(T7 + 1.1, 0.35);
+
+  // (closing card removed – v3: the promo screen shows the logo elsewhere)
+  var DUR = 13.3;
+  tl.set({}, {}, DUR);
+
+  function sync(tt) {
+    var f = Math.floor(tt * FPS); document.getElementById("grain").style.transform = "translate(" + ((f * 73) % 200 - 100) + "px," + ((f * 131) % 200 - 100) + "px)";
+    seqs.forEach(function (s) { s.seq.show(Math.max(0, tt - s.start) + s.from); });
+  }
+  tl.eventCallback("onUpdate", function () { sync(tl.time()); });
+  function seek(tt) { tl.time(tt, false); sync(tt); return Promise.all(seqs.map(function (s) { var im = s.seq.img; return im.complete ? im.decode().catch(function () {}) : new Promise(function (r) { im.onload = im.onerror = r; }); })); }
+  window.NILE_K2 = { tl: tl, seek: seek, fps: FPS, duration: DUR };
+  var pre = [].concat.apply([], seqs.map(function (s) { return s.seq.cache; })).concat(Array.prototype.slice.call(document.images));
+  Promise.all([document.fonts.load("900 100px Playfair"), document.fonts.load("italic 900 100px Playfair"), document.fonts.load("900 40px Montserrat")]
+    .concat(pre.map(function (im) { return im.complete ? 0 : new Promise(function (r) { im.onload = im.onerror = r; }); })))
+    .then(function () {
+      if (q.has("t")) seek(parseFloat(q.get("t"))); else if (!q.has("capture")) tl.play(0); else seek(0);
+      document.body.setAttribute("data-ready", "1");
+    });
+})();
+</script>
+</body>
+</html>
