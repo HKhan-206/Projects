@@ -179,6 +179,12 @@ window.PROMO2 = {
       bgStops: [[0.0, "#fd8111"], [3.3, "#fc8011"], [6.7, "#fc8011"], [10.0, "#fd8111"], [13.3, "#fd8011"], [16.7, "#fd8011"], [20.0, "#fd8111"], [23.3, "#fd8011"], [26.6, "#fc8011"], [30.0, "#fc8111"], [33.3, "#fc8012"], [36.6, "#fd8012"], [40.0, "#fd8013"], [43.3, "#fe8113"], [46.6, "#fd8113"], [50.0, "#fd8012"], [53.3, "#fc8115"], [56.6, "#fc8215"], [60.0, "#fe8113"], [63.3, "#fe8113"], [66.6, "#fc8215"], [69.9, "#fd8215"], [73.3, "#fd8012"], [76.6, "#fd8014"], [79.9, "#fe8115"], [83.3, "#fc8214"], [86.6, "#fc8114"], [89.9, "#fc8113"], [93.3, "#fc8113"], [96.6, "#fd8114"], [99.9, "#fc8013"], [100, "#fc8114"]]
     },
     {
+      id: "bubblegum-millions-milkshake-video",
+      type: "video",
+      src: ["videos/the-nile-bubblegum-millions-milkshake.mp4", "videos/the-nile-bubblegum-millions-milkshake.webm"],
+      seconds: 14.0
+    },
+    {
       id: "egg-burger",
       title: [["EGG", "w"], ["BURGER", "y"]],
       tagline: ["RUNNY YOLK", "THE ULTIMATE BURGER"],
