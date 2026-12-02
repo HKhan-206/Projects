@@ -132,6 +132,7 @@ window.PROMO2 = {
     },
     {
       id: "bubblegum-millions-milkshake",
+      enabled: false,   // switched off – the milkshakes are shown by the Strawberry and Bubblegum Millions clips
       title: [["BUBBLEGUM", "w"], ["MILLIONS", "w"], ["MILKSHAKE", "y"]],
       tagline: ["SWEET & CREAMY", "TOPPED WITH CREAM"],
       layerW: 1536, layerH: 2402,   // size of the extended photo – do not edit
@@ -235,6 +236,7 @@ window.PROMO2 = {
     },
     {
       id: "the-nile-milkshake",
+      enabled: false,   // switched off – the milkshakes are shown by the Strawberry and Bubblegum Millions clips
       title: [["THE NILE", "w"], ["MILKSHAKE", "y"]],
       tagline: ["OUR SIGNATURE SHAKE", "YOUR NEXT FAVOURITE"],
       layerW: 1536, layerH: 2402,   // size of the extended photo – do not edit
