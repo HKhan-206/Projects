@@ -171,40 +171,27 @@
   var DUR = 13.3;
   tl.set({}, {}, DUR);
 
-  // ===== INTRO (v6): white title card in the style of kinetic video 1 – squares, rule, a big word slamming in
-  //       letter by letter, a black bar scrolling the five item names, a barcode – then a zoom-blur into page 1
-  var OFF = 1.45, SKIP = 0.75;
+  // ===== INTRO (v7): the film strip from the end of the video (without the stamp) rolls past,
+  //       then slides up off the screen to reveal the Donner Wrap page, already fully formed
+  var OFF = 1.5, SKIP = 0.75;
   var intro = document.getElementById("intro"), itl = gsap.timeline();
-  intro.style.background = "#ffffff";
-  function islam(t, el2, from, dur) { itl.fromTo(el2, Object.assign({ scale: 2.2, opacity: 0, filter: "blur(12px)" }, from || {}), { scale: 1, opacity: 1, rotation: 0, filter: "blur(0px)", duration: dur || 0.14, ease: "power4.out" }, t); }
-  var sqs = [0, 1, 2].map(function (i) { return el("div", "abs", intro, { left: (70 + i * 40) + "px", top: "90px", width: "26px", height: "26px", background: i === 1 ? "#fd800f" : "#0b0b0b" }); });
-  var rule = el("div", "abs", intro, { left: "70px", top: "150px", width: "940px", height: "6px", background: "#0b0b0b", transformOrigin: "0 50%" });
-  var iss = el("div", "sans abs", intro, { left: "66px", top: "300px", fontSize: "64px", letterSpacing: "14px", color: "#0b0b0b" }, "ISSUE Nº 01");
-  var big = el("div", "abs", intro, { left: "50px", top: "430px", fontFamily: "'Anton', sans-serif", fontSize: "620px", lineHeight: "0.86", color: "#0b0b0b", letterSpacing: "-6px", whiteSpace: "nowrap" });
-  var bigCh = letters(big, "FIVE");
-  var bar = el("div", "abs", intro, { left: 0, top: "1330px", width: "1080px", height: "150px", background: "#0b0b0b", transformOrigin: "0 50%", overflow: "hidden" });
-  var mq = el("div", "sans abs", bar, { left: 0, top: "48px", fontSize: "52px", color: "#fff", letterSpacing: "2px", whiteSpace: "nowrap" },
-    "DONNER WRAP &nbsp;•&nbsp; MIX GRILL STARTER &nbsp;•&nbsp; KEBAB ROLL &nbsp;•&nbsp; NILE SPECIAL &nbsp;•&nbsp; HOT AND SPICY PIZZA &nbsp;•&nbsp; DONNER WRAP &nbsp;•&nbsp;");
-  var bcs = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="166">', px = 0, seed = 23;
-  function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-  while (px < 314) { var bw = 2 + Math.floor(rnd() * 4) * 2; if (rnd() > 0.38) bcs += '<rect x="' + px + '" y="0" width="' + bw + '" height="120" fill="#0b0b0b"/>'; px += bw + 2; }
-  bcs += '<text x="0" y="158" font-family="Montserrat" font-weight="900" font-size="30" letter-spacing="6" fill="#0b0b0b">Nº 01 — 05</text></svg>';
-  var bc = el("div", "abs", intro, { left: "690px", top: "1590px" }, bcs);
-  itl.set(intro, { opacity: 1 }, 0);
-  itl.fromTo(sqs, { scale: 0 }, { scale: 1, duration: 0.12, stagger: 0.04, ease: "back.out(3)" }, 0.02);
-  itl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power4.out" }, 0.04);
-  itl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.2, ease: "power4.out" }, 0.06);
-  itl.fromTo(mq, { x: 0 }, { x: -760, duration: OFF, ease: "none" }, 0);
-  islam(0.1, iss, { scale: 1.6 }, 0.14);
-  Array.prototype.forEach.call(bigCh, function (c, i) {
-    islam(0.28 + i * 0.1, c, { rotation: i % 2 ? 6 : -6 });
-    itl.fromTo("#world", { x: 14, y: -8 }, { x: 0, y: 0, duration: 0.16, ease: "rough({strength: 2, points: 6, randomize: false})" }, 0.28 + i * 0.1);
-    itl.fromTo(intro, { x: 14, y: -8 }, { x: 0, y: 0, duration: 0.16, ease: "rough({strength: 2, points: 6, randomize: false})" }, 0.28 + i * 0.1);
+  intro.style.background = "#111";
+  var istrip = el("div", "abs", intro, { left: "90px", top: "0", width: "900px" });
+  var iids = ["hot-and-spicy-pizza", "nile-special", "kebab-roll", "mix-grill-starter", "donner-wrap", "hot-and-spicy-pizza", "nile-special"];
+  var IFR = 640;
+  iids.forEach(function (id, i) {
+    var f = el("div", "abs", istrip, { left: "0", top: (i * IFR) + "px", width: "900px", height: IFR + "px", background: "#1a1a1a", borderLeft: "70px solid #1a1a1a", borderRight: "70px solid #1a1a1a" });
+    el("div", "abs", f, { left: "0", top: "30px", width: "760px", height: "580px", background: "url(../promo-popart/assets/photos/" + id + ".jpg) center/cover" });
+    [0, 1, 2, 3].forEach(function (k) {
+      el("div", "abs", f, { left: "-52px", top: (40 + k * 160) + "px", width: "34px", height: "60px", background: "#f2f2f2", borderRadius: "6px" });
+      el("div", "abs", f, { right: "-52px", top: (40 + k * 160) + "px", width: "34px", height: "60px", background: "#f2f2f2", borderRadius: "6px" });
+    });
   });
-  itl.fromTo(bc, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: "power3.out" }, 0.7);
-  itl.set("#flash", { opacity: 0.9 }, 0); itl.set("#flash", { opacity: 0 }, 1 / FPS);
-  // zoom-blur out into the Donner Wrap page underneath
-  itl.to(intro, { scale: 1.25, y: -260, filter: "blur(18px)", opacity: 0, duration: 0.22, ease: "power3.in" }, OFF - 0.22);
+  itl.set(intro, { opacity: 1, y: 0 }, 0);
+  // rolls downwards (the opposite way to the outro), easing to a stop with the Donner Wrap frame in the middle
+  itl.fromTo(istrip, { y: -(IFR * 5 - 640) }, { y: -(IFR * 4 - 640), duration: OFF - 0.25, ease: "power3.out" }, 0);
+  // the whole strip slides up and away, revealing the first page
+  itl.fromTo(intro, { y: 0 }, { y: -1920, duration: 0.25, ease: "power3.in", immediateRender: false }, OFF - 0.25);
   itl.set(intro, { opacity: 0 }, OFF);
   var master = gsap.timeline({ paused: true });
   master.add(itl, 0);
