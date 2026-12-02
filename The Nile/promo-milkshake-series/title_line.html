@@ -1,0 +1,6 @@
+<html><head><style>
+@font-face{font-family:Bar;font-weight:700;src:url(../fonts/barlow-condensed-latin-700-normal.woff2)}
+html,body{margin:0;background:transparent}
+#t{position:absolute;left:0;top:0;font-family:Bar;font-weight:700;color:#dc193b;line-height:1;white-space:nowrap;letter-spacing:0px}
+</style></head><body><div id="t"></div>
+<script>var q=new URLSearchParams(location.search);var t=document.getElementById('t');t.textContent=q.get('text');t.style.fontSize=q.get('size')+'px';document.fonts.ready.then(function(){document.body.setAttribute('data-ready','1')});</script></body></html>
