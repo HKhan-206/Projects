@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nile – Promo preview – Canva-style item font</title>
+<link rel="stylesheet" href="promo-v2.css">
+<style>
+  /* PREVIEW ONLY: item names in a heavy, rounded, clean font (Rubik Black) like the "SLOPPY JOE" Canva poster,
+     instead of the brush lettering. Same family name, so the rest of the page is unchanged. */
+  @font-face { font-family: "Brush"; src: url(fonts/rubik-latin-900-normal.woff2) format("woff2"); font-weight: 400; }
+  .title { filter: none; }
+  .title .line { line-height: 0.95; letter-spacing: -0.01em; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="vendor/gsap.min.js"></script>
+<script>
+  // live look: animated melted-cheese drip along the top (own animation of the supplied cheese image),
+  // no smear or tagline, item name a little lower, dark title shape moulded around the letters
+  window.PROMO_OPTIONS = { topDrip: { video: "images/cheese-drip.webm", height: 560, start: 0, duration: 12, slideOut: false },
+    hideTopSmear: true, hideTagline: true, titleOffset: 80, moldedTitle: true };
+</script>
+<script src="items.js"></script>
+<script src="promo-v2.js"></script>
+</body>
+</html>
