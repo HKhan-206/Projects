@@ -312,6 +312,10 @@
     sc.tagPanel.setAttribute("d", brushRect(8, 4, tagW, 150, R));
     sc.flame = flame;
     if (OPT.hideTagline) sc.tag.style.display = "none";
+    // optional clean look: straight title, no brush smears / pink strokes / zigzag, no underline under the name
+    if (OPT.straightTitle) tw.style.transform = "none";
+    if (OPT.hideDecor) [].concat(sc.smears, sc.reds, [sc.zig, sc.zigRed]).forEach(function (e) { if (e) e.style.display = "none"; });
+    if (OPT.hideUnderline) [sc.underline, sc.underBack].forEach(function (e) { if (e) e.style.display = "none"; });
     return sc;
   }
 
