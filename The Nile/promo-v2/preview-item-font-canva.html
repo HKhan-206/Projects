@@ -11,6 +11,10 @@
   @font-face { font-family: "Brush"; src: url(fonts/rubik-latin-900-normal.woff2) format("woff2"); font-weight: 400; }
   .title { filter: none; }
   .title .line { line-height: 0.95; letter-spacing: -0.01em; }
+  /* no black outline or dark shape behind the letters; the gold line becomes black (cream + black, like the poster) */
+  .title .ch { -webkit-text-stroke: 0; }
+  .title.title-back { display: none; }
+  .title .y .ch { color: #141414; background: none; -webkit-text-fill-color: #141414; }
 </style>
 </head>
 <body>
