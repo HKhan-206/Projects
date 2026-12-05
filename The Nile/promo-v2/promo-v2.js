@@ -270,10 +270,18 @@
       sv("path", { d: "M1000,620 L1060,630" }, gM)
     ];
     // curved arrow from the title down to the food
-    var ax = 230, ay = top + tH + 70;
-    sc.arrow = sv("path", { d: "M" + ax + "," + ay + " C" + (ax - 20) + "," + (ay + 60) + " " + (ax + 10) + "," + (ay + 110) + " " + (ax + 80) + "," + (ay + 140),
+    var ax = 230, ay = top + tH + 70, as = 1;
+    if (it.foodTop != null) {   // keep the arrow tip above the food, never on top of it
+      var cs = getComputedStyle(sc.photo), z0 = it.zoom || 1, oy = 0.55 * lh;
+      var foodY = parseFloat(cs.top) + (parseFloat(cs.marginTop) || 0) + oy + (it.foodTop * K - oy) * z0;
+      var tipMax = foodY - 40, minAy = top + tH + 30;
+      if (ay + 142 > tipMax) ay = Math.max(minAy, tipMax - 142);
+      as = Math.max(0.55, Math.min(1, (tipMax - ay) / 142));
+    }
+    function A(dx, dy) { return (ax + dx * as) + "," + (ay + dy * as); }
+    sc.arrow = sv("path", { d: "M" + A(0, 0) + " C" + A(-20, 60) + " " + A(10, 110) + " " + A(80, 140),
       fill: "none", stroke: "#ffffff", "stroke-width": 9, "stroke-linecap": "round" }, front);
-    sc.arrowHead = sv("path", { d: "M" + (ax + 44) + "," + (ay + 142) + " L" + (ax + 82) + "," + (ay + 141) + " L" + (ax + 70) + "," + (ay + 106),
+    sc.arrowHead = sv("path", { d: "M" + A(44, 142) + " L" + A(82, 141) + " L" + A(70, 106),
       fill: "none", stroke: "#ffffff", "stroke-width": 9, "stroke-linecap": "round", "stroke-linejoin": "round" }, front);
     // logo badge: black brush circle, original-colour triangle inside
     var bx = 935, by = Math.max(top + tH + 60, 700);
